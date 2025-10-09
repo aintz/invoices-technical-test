@@ -82,7 +82,7 @@ export default function InvoiceTable({ invoicesList }: InvoiceTablePros) {
                   disabled={invoice.paid}
                   onClick={() => markAsPaid({ id: invoice.id, value: true })}
                 >
-                  Finalize invoice
+                  Mark as paid
                 </button>
               </td>
               <td>{invoice.date}</td>

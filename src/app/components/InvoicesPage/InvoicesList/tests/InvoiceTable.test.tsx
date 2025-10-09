@@ -3,6 +3,9 @@ import InvoiceTable from '../InvoiceTable'
 import type { Invoice } from 'types'
 import '@testing-library/jest-dom'
 import { formatInvoiceTotal } from '../InvoiceTable'
+// 💡 Add imports for React Query setup
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import React from 'react'
 
 const InvoiceTableMock: Invoice[] = [
   {
@@ -49,13 +52,71 @@ const InvoiceTableMock: Invoice[] = [
   },
 ]
 
+// Mock for an Open API Client dependency
+jest.mock('openapi-client-axios', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    init: jest.fn(),
+    getClient: jest.fn(() => Promise.resolve({})),
+  })),
+}))
+
+// Mock for the custom API hook (Assuming a relative path fix was applied)
+jest.mock('../../../../../api', () => ({
+  useApi: () => ({
+    get: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+  }),
+}))
+
+// ------------------------------------------
+// REACT QUERY SETUP FOR TESTING
+// ------------------------------------------
+
+// 1. Create a QueryClient instance for tests
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false, // Turn off retries
+      staleTime: Infinity, // Prevent unnecessary fetching
+    },
+    mutations: {
+      retry: false, // Turn off mutation retries
+    },
+  },
+})
+
+// 2. Custom render wrapper to include QueryClientProvider
+const renderWithProviders = (ui: React.ReactElement) => {
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+  )
+}
+
+// 3. Clear QueryClient cache before each test
+beforeEach(() => {
+  queryClient.clear()
+})
+
+// ------------------------------------------
+// TESTS
+// ------------------------------------------
+
 describe('InvoiceTable Component', () => {
   test('should render the component', () => {
-    render(<InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>)
+    // 💡 Using renderWithProviders
+    renderWithProviders(
+      <InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>
+    )
   })
 
   test('should show the table headers', () => {
-    render(<InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>)
+    // 💡 Using renderWithProviders
+    renderWithProviders(
+      <InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>
+    )
     expect(screen.getByRole('columnheader', { name: 'Id' })).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: 'Customer' })
@@ -87,25 +148,36 @@ describe('InvoiceTable Component', () => {
   })
 
   test('should show the invoice data', () => {
-    render(<InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>)
+    // 💡 Using renderWithProviders
+    renderWithProviders(
+      <InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>
+    )
     expect(screen.getByText('59355')).toBeInTheDocument()
+    // These assertions rely on the `formatInvoiceTotal` functionality being used in the component
     expect(screen.getByText('€82,710.0')).toBeInTheDocument()
     expect(screen.getByText('€100.0')).toBeInTheDocument()
   })
 
   test('should show "No invoices found" when the list is empty', () => {
-    render(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    // 💡 Using renderWithProviders
+    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
     expect(screen.getByText('No invoices found')).toBeInTheDocument()
   })
 
   test('should render 2 rows (header + empty invoice) when there is 1 invoice', () => {
-    render(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    // 💡 Using renderWithProviders
+    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    // This typically counts the header row + the row displaying "No invoices found"
     const rows = screen.getAllByRole('row')
     expect(rows).toHaveLength(2)
   })
 })
 
 describe('formatInvoiceTotal utility function', () => {
+  // NOTE: These tests exercise a standalone function and strictly do not need the provider.
+  // The call to `render` inside these tests is technically unnecessary overhead but maintained
+  // from your original code. The key part is that `formatInvoiceTotal` is executed outside of the JSX render cycle.
+
   test('should format and sum total correctly', () => {
     render(<InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>)
     const expectedTotal = '€82,710.0'
