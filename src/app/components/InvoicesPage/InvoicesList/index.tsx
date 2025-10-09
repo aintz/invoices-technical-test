@@ -46,6 +46,8 @@ const InvoicesList = (): React.ReactElement => {
     [currentPage, totalPages, navigate]
   )
 
+  function createNewInvoice() {}
+
   return (
     <>
       {isLoading && <p>Loading...</p>}
@@ -53,7 +55,6 @@ const InvoicesList = (): React.ReactElement => {
 
       {!(isLoading || isError) && (
         <>
-          <h2>Search by:</h2>
           <InvoiceTable invoicesList={invoicesList}></InvoiceTable>
           <TableNavigation
             page={currentPage}
