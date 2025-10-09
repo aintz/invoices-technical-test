@@ -1,10 +1,10 @@
 import InvoicesList from './InvoicesList'
-import SearchBar from './SearchBar'
+import InvoicesHeader from './InvoicesHeader'
 
 export default function InvoicesPage() {
   return (
     <>
-      <SearchBar />
+      <InvoicesHeader />
       <InvoicesList />
     </>
   )
