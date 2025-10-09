@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import TableNavigation from './TableNavigation'
+import TableNavigation from '../TableNavigation'
 
 describe('TableNavigation Component', () => {
   test('should render the component', () => {

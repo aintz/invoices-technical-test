@@ -1,4 +1,5 @@
 import { Invoice } from 'types'
+import useUpdateInvoiceStatus from 'app/api/hooks/useUpdateInvoiceStatus'
 
 type InvoiceTablePros = { invoicesList: Invoice[] }
 
@@ -25,6 +26,15 @@ export default function InvoiceTable({ invoicesList }: InvoiceTablePros) {
     formattedTotal: formatInvoiceTotal(invoice, 'price'),
     formattedTax: formatInvoiceTotal(invoice, 'tax'),
   }))
+
+  const { mutate: finalizeInvoice } = useUpdateInvoiceStatus({
+    field: 'finalized',
+  })
+
+  const { mutate: markAsPaid } = useUpdateInvoiceStatus({
+    field: 'paid',
+  })
+
   return (
     <table className="table table-bordered table-striped">
       <thead>
@@ -55,11 +65,31 @@ export default function InvoiceTable({ invoicesList }: InvoiceTablePros) {
               </td>
               <td>{invoice.formattedTotal}</td>
               <td>{invoice.formattedTax}</td>
-              <td>{invoice.finalized ? 'Yes' : 'No'}</td>
-              <td>{invoice.paid ? 'Yes' : 'No'}</td>
+              <td>
+                {invoice.finalized ? 'Yes' : 'No'}
+                <button
+                  disabled={invoice.finalized}
+                  onClick={() =>
+                    finalizeInvoice({ id: invoice.id, value: true })
+                  }
+                >
+                  Finalize invoice
+                </button>
+              </td>
+              <td>
+                {invoice.paid ? 'Yes' : 'No'}
+                <button
+                  disabled={invoice.paid}
+                  onClick={() => markAsPaid({ id: invoice.id, value: true })}
+                >
+                  Finalize invoice
+                </button>
+              </td>
               <td>{invoice.date}</td>
               <td>{invoice.deadline}</td>
-              <td></td>
+              <td>
+                <button>Details</button>
+              </td>
             </tr>
           ))
         ) : (

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
-import InvoiceTable from './InvoiceTable'
+import InvoiceTable from '../InvoiceTable'
 import type { Invoice } from 'types'
 import '@testing-library/jest-dom'
-import { formatInvoiceTotal } from './InvoiceTable'
+import { formatInvoiceTotal } from '../InvoiceTable'
 
 const InvoiceTableMock: Invoice[] = [
   {
