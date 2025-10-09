@@ -1,57 +1,82 @@
 import { useApi } from 'api'
 import { Invoice } from 'types'
 import { useEffect, useCallback, useState } from 'react'
+import InvoiceTable from './InvoiceTable'
+import TableNavigation from './TableNavigation'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const InvoicesList = (): React.ReactElement => {
   const api = useApi()
+  const navigate = useNavigate()
+
+  const [searchParams] = useSearchParams()
+  const pageFromUrl = searchParams.get('page')
+    ? Number(searchParams.get('page'))
+    : 1
 
   const [invoicesList, setInvoicesList] = useState<Invoice[]>([])
+  const [page, setPage] = useState(pageFromUrl)
+  const [totalPages, setTotalPages] = useState(1)
+  const [isloading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const fetchInvoices = useCallback(async () => {
-    const { data } = await api.getInvoices()
-    setInvoicesList(data.invoices)
-  }, [api])
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const response = await api.getInvoices({ per_page: 3, page })
+      console.log('response', response)
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error('Error fetching invoices')
+      }
+      const data = response.data
+      const invoices = data?.invoices ?? []
+      const totalPages = data?.pagination?.total_pages ?? 1
+      setInvoicesList(invoices)
+      setTotalPages(totalPages)
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message)
+      } else {
+        setError('An unknown error occurred')
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }, [api, page])
 
   useEffect(() => {
     fetchInvoices()
   }, [fetchInvoices])
 
+  const handleNavigation = useCallback(
+    (direction: 'next' | 'previous') => {
+      if (
+        (direction === 'next' && page === totalPages) ||
+        (direction === 'previous' && page === 1)
+      ) {
+        return
+      }
+      const nextPage = direction === 'next' ? page + 1 : page - 1
+      setPage(nextPage)
+      navigate(`/?page=${nextPage}`)
+    },
+    [page, totalPages, navigate]
+  )
+
+  //need to improve loading and error ui
   return (
-    <table className="table table-bordered table-striped">
-      <thead>
-        <tr>
-          <th>Id</th>
-          <th>Customer</th>
-          <th>Address</th>
-          <th>Total</th>
-          <th>Tax</th>
-          <th>Finalized</th>
-          <th>Paid</th>
-          <th>Date</th>
-          <th>Deadline</th>
-        </tr>
-      </thead>
-      <tbody>
-        {invoicesList.map((invoice) => (
-          <tr key={invoice.id}>
-            <td>{invoice.id}</td>
-            <td>
-              {invoice.customer?.first_name} {invoice.customer?.last_name}
-            </td>
-            <td>
-              {invoice.customer?.address}, {invoice.customer?.zip_code}{' '}
-              {invoice.customer?.city}
-            </td>
-            <td>{invoice.total}</td>
-            <td>{invoice.tax}</td>
-            <td>{invoice.finalized ? 'Yes' : 'No'}</td>
-            <td>{invoice.paid ? 'Yes' : 'No'}</td>
-            <td>{invoice.date}</td>
-            <td>{invoice.deadline}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      {isloading && <p>Loading...</p>}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+      <InvoiceTable invoicesList={invoicesList}></InvoiceTable>
+      <TableNavigation
+        page={page}
+        totalPages={totalPages}
+        handleNavigation={handleNavigation}
+      ></TableNavigation>
+    </>
   )
 }
 
