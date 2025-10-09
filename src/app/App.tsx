@@ -1,21 +1,22 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 
-import InvoicesList from './components/InvoicesList'
+import InvoicesPage from './components/InvoicesPage'
 import InvoiceShow from './components/InvoiceShow'
-
-import GettingStarted from './GettingStarted'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from './lib/queryClient'
 
 function App() {
   return (
-    <div className="px-5">
-      <GettingStarted />
-      <Router>
-        <Routes>
-          <Route path="/invoice/:id" Component={InvoiceShow} />
-          <Route path="/" Component={InvoicesList} />
-        </Routes>
-      </Router>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <div className="px-5">
+        <Router>
+          <Routes>
+            <Route path="/invoice/:id" Component={InvoiceShow} />
+            <Route path="/" Component={InvoicesPage} />
+          </Routes>
+        </Router>
+      </div>
+    </QueryClientProvider>
   )
 }
 
