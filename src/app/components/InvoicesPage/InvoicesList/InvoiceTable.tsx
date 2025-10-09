@@ -1,5 +1,6 @@
 import { Invoice } from 'types'
 import useUpdateInvoiceStatus from 'app/api/hooks/useUpdateInvoiceStatus'
+import { useNavigate } from 'react-router-dom'
 
 type InvoiceTablePros = { invoicesList: Invoice[] }
 
@@ -34,6 +35,8 @@ export default function InvoiceTable({ invoicesList }: InvoiceTablePros) {
   const { mutate: markAsPaid } = useUpdateInvoiceStatus({
     field: 'paid',
   })
+
+  const navigate = useNavigate()
 
   return (
     <table className="table table-bordered table-striped">
@@ -88,7 +91,9 @@ export default function InvoiceTable({ invoicesList }: InvoiceTablePros) {
               <td>{invoice.date}</td>
               <td>{invoice.deadline}</td>
               <td>
-                <button>Details</button>
+                <button onClick={() => navigate(`/invoice/${invoice.id}`)}>
+                  Details
+                </button>
               </td>
             </tr>
           ))
