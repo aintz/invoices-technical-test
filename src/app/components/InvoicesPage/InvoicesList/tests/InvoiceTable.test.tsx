@@ -2,10 +2,9 @@ import { render, screen } from '@testing-library/react'
 import InvoiceTable from '../InvoiceTable'
 import type { Invoice } from 'types'
 import '@testing-library/jest-dom'
-import { formatInvoiceTotal } from '../InvoiceTable'
-// 💡 Add imports for React Query setup
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
+import { MemoryRouter } from 'react-router-dom'
 
 const InvoiceTableMock: Invoice[] = [
   {
@@ -52,7 +51,10 @@ const InvoiceTableMock: Invoice[] = [
   },
 ]
 
-// Mock for an Open API Client dependency
+const createFreshInvoices = (): Invoice[] => {
+  return JSON.parse(JSON.stringify(InvoiceTableMock))
+}
+
 jest.mock('openapi-client-axios', () => ({
   __esModule: true,
   default: jest.fn(() => ({
@@ -61,7 +63,6 @@ jest.mock('openapi-client-axios', () => ({
   })),
 }))
 
-// Mock for the custom API hook (Assuming a relative path fix was applied)
 jest.mock('../../../../../api', () => ({
   useApi: () => ({
     get: jest.fn(),
@@ -71,52 +72,43 @@ jest.mock('../../../../../api', () => ({
   }),
 }))
 
-// ------------------------------------------
-// REACT QUERY SETUP FOR TESTING
-// ------------------------------------------
-
-// 1. Create a QueryClient instance for tests
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: false, // Turn off retries
-      staleTime: Infinity, // Prevent unnecessary fetching
+      retry: false,
+      staleTime: Infinity,
     },
     mutations: {
-      retry: false, // Turn off mutation retries
+      retry: false,
     },
   },
 })
 
-// 2. Custom render wrapper to include QueryClientProvider
 const renderWithProviders = (ui: React.ReactElement) => {
   return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    </MemoryRouter>
   )
 }
 
-// 3. Clear QueryClient cache before each test
 beforeEach(() => {
   queryClient.clear()
 })
 
-// ------------------------------------------
-// TESTS
-// ------------------------------------------
-
 describe('InvoiceTable Component', () => {
+  let invoices: Invoice[] = []
+
+  beforeEach(() => {
+    invoices = createFreshInvoices()
+  })
+
   test('should render the component', () => {
-    // 💡 Using renderWithProviders
-    renderWithProviders(
-      <InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>
-    )
+    renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
   })
 
   test('should show the table headers', () => {
-    // 💡 Using renderWithProviders
-    renderWithProviders(
-      <InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>
-    )
+    renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
     expect(screen.getByRole('columnheader', { name: 'Id' })).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: 'Customer' })
@@ -148,50 +140,49 @@ describe('InvoiceTable Component', () => {
   })
 
   test('should show the invoice data', () => {
-    // 💡 Using renderWithProviders
-    renderWithProviders(
-      <InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>
-    )
+    renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
     expect(screen.getByText('59355')).toBeInTheDocument()
-    // These assertions rely on the `formatInvoiceTotal` functionality being used in the component
     expect(screen.getByText('€82,710.0')).toBeInTheDocument()
     expect(screen.getByText('€100.0')).toBeInTheDocument()
   })
 
+  describe('when the invoices total or tax are null', () => {
+    beforeEach(() => {
+      invoices[0].total = null
+      invoices[0].tax = null
+    })
+
+    test('should show the invoice total data from the invoice line', () => {
+      renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+      expect(screen.getByText('€82,710.0')).toBeInTheDocument()
+    })
+
+    test('should show the invoice tax data from the invoice line', () => {
+      renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+      expect(screen.getByText('€100.0')).toBeInTheDocument()
+    })
+  })
+
   test('should show "No invoices found" when the list is empty', () => {
-    // 💡 Using renderWithProviders
     renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
     expect(screen.getByText('No invoices found')).toBeInTheDocument()
   })
 
   test('should render 2 rows (header + empty invoice) when there is 1 invoice', () => {
-    // 💡 Using renderWithProviders
     renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
-    // This typically counts the header row + the row displaying "No invoices found"
     const rows = screen.getAllByRole('row')
     expect(rows).toHaveLength(2)
   })
-})
 
-describe('formatInvoiceTotal utility function', () => {
-  // NOTE: These tests exercise a standalone function and strictly do not need the provider.
-  // The call to `render` inside these tests is technically unnecessary overhead but maintained
-  // from your original code. The key part is that `formatInvoiceTotal` is executed outside of the JSX render cycle.
+  describe('Invoice actions', () => {
+    describe('finalize invoice', () => {
+      describe('when the invoice is not finalized', () => {})
+      describe('when the invoice is finalized', () => {})
+    })
 
-  test('should format and sum total correctly', () => {
-    render(<InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>)
-    const expectedTotal = '€82,710.0'
-
-    const resultTotal = formatInvoiceTotal(InvoiceTableMock[0], 'price')
-
-    expect(resultTotal).toBe(expectedTotal)
-  })
-  test('should format and sum tax correctly', () => {
-    render(<InvoiceTable invoicesList={InvoiceTableMock}></InvoiceTable>)
-    const expectedTax = '€100.0'
-
-    const resultTax = formatInvoiceTotal(InvoiceTableMock[0], 'tax')
-
-    expect(resultTax).toBe(expectedTax)
+    describe('mark as paid', () => {
+      describe('when the invoice is not paid', () => {})
+      describe('when the invoice is paid', () => {})
+    })
   })
 })
