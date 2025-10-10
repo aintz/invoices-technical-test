@@ -9,7 +9,7 @@ interface Props {
   onChange: (Customer: Customer | null) => void
 }
 
-export default function useAutocomplete({ value, onChange }: Props) {
+export default function useCustomerAutocomplete({ value, onChange }: Props) {
   const api = useApi()
 
   const loadOptions: LoadOptions<
@@ -34,6 +34,5 @@ export default function useAutocomplete({ value, onChange }: Props) {
     },
     [api]
   )
-
   return loadOptions
 }
