@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Modal, Button, Form } from 'react-bootstrap'
 import useCreateInvoice from 'app/api/hooks/useCreateInvoice'
+import useCustomerAutocomplete from 'app/api/hooks/useCustomerAutocomplete'
+import { AsyncPaginate } from 'react-select-async-paginate'
+import { Customer } from 'types'
+import useProductAutocomplete from 'app/api/hooks/useProductAutocomplete'
 
 export default function InvoiceModal({
   show,
@@ -11,13 +15,27 @@ export default function InvoiceModal({
 }) {
   const createInvoice = useCreateInvoice()
 
-  const [form, setForm] = useState({
+  type InvoiceLine = {
+    product: Product | null
+    quantity: number | null
+  }
+
+  type typeForm = {
+    customer_id: string
+    finalized: boolean
+    paid: boolean
+    date: string
+    deadline: string
+    invoice_lines_attributes: InvoiceLine[]
+  }
+
+  const [form, setForm] = useState<typeForm>({
     customer_id: '',
     finalized: false,
     paid: false,
     date: '',
     deadline: '',
-    invoice_lines_attributes: [{ product_id: '', quantity: '' }],
+    invoice_lines_attributes: [{ product: null, quantity: null }],
   })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,10 +46,18 @@ export default function InvoiceModal({
     }))
   }
 
-  const handleLineChange = (index: number, field: string, value: string) => {
+  const handleProductChange = (index: number, product: Product | null) => {
     setForm((prev) => {
       const newLines = [...prev.invoice_lines_attributes]
-      newLines[index] = { ...newLines[index], [field]: value }
+      newLines[index] = { ...newLines[index], product }
+      return { ...prev, invoice_lines_attributes: newLines }
+    })
+  }
+
+  const handleQuantityChange = (index: number, value: string) => {
+    setForm((prev) => {
+      const newLines = [...prev.invoice_lines_attributes]
+      newLines[index] = { ...newLines[index], quantity: Number(value) }
       return { ...prev, invoice_lines_attributes: newLines }
     })
   }
@@ -41,7 +67,7 @@ export default function InvoiceModal({
       ...prev,
       invoice_lines_attributes: [
         ...prev.invoice_lines_attributes,
-        { product_id: '', quantity: '' },
+        { product: null, quantity: null },
       ],
     }))
   }
@@ -59,9 +85,9 @@ export default function InvoiceModal({
     const payload = {
       invoice: {
         ...form,
-        customer_id: Number(form.customer_id),
+        customer_id: Number(customer?.id),
         invoice_lines_attributes: form.invoice_lines_attributes.map((line) => ({
-          product_id: Number(line.product_id),
+          product_id: Number(line.product?.id),
           quantity: Number(line.quantity),
         })),
       },
@@ -75,6 +101,32 @@ export default function InvoiceModal({
     }
   }
 
+  const customerLoadOptions = useCustomerAutocomplete({
+    value: null,
+    onChange: () => {},
+  })
+
+  const productLoadOptions = useProductAutocomplete({
+    value: null,
+    onChange: () => {},
+  })
+
+  const getCustomerLabel = (customer: Customer) => {
+    return `${customer.first_name} ${customer.last_name}`
+  }
+  const defaultAdditional = { page: 1 }
+  const [customer, setCustomer] = useState<Customer | null>(null)
+
+  type Product = {
+    id: number
+    label: string
+    vat_rate: string
+    unit: string
+    unit_price: string
+    unit_price_without_tax: string
+    unit_tax: string
+  }
+
   return (
     <Modal show={show} onHide={handleClose} centered>
       <Modal.Header closeButton>
@@ -84,16 +136,17 @@ export default function InvoiceModal({
       <Modal.Body>
         <Form>
           <Form.Group className="mb-3">
-            <Form.Label>Customer ID</Form.Label>
-            <Form.Control
-              type="text"
-              name="customer_id"
-              value={form.customer_id}
-              onChange={handleChange}
-              placeholder="Enter customer ID"
-              required
+            <Form.Label>Customer</Form.Label>
+            <AsyncPaginate
+              placeholder="Search a customer"
+              getOptionLabel={getCustomerLabel}
+              additional={defaultAdditional}
+              value={customer}
+              onChange={setCustomer}
+              loadOptions={customerLoadOptions}
             />
           </Form.Group>
+
           <Form.Group className="mb-3">
             <Form.Label>Date</Form.Label>
             <Form.Control
@@ -141,22 +194,24 @@ export default function InvoiceModal({
 
           {form.invoice_lines_attributes.map((line, index) => (
             <div key={index} className="d-flex align-items-center gap-2 mb-2">
-              <Form.Control
-                type="text"
-                placeholder="Product ID"
-                value={line.product_id}
-                onChange={(e) =>
-                  handleLineChange(index, 'product_id', e.target.value)
-                }
-                required
-              />
+              <Form.Group className="mb-3 flex-grow-1">
+                <Form.Label>Product</Form.Label>
+                <AsyncPaginate
+                  placeholder="Search a product"
+                  additional={defaultAdditional}
+                  loadOptions={productLoadOptions}
+                  value={line.product as any} // ✅ FIX: per-line product
+                  onChange={(product) =>
+                    handleProductChange(index, product as Product)
+                  }
+                />
+              </Form.Group>
+
               <Form.Control
                 type="number"
                 placeholder="Quantity"
-                value={line.quantity}
-                onChange={(e) =>
-                  handleLineChange(index, 'quantity', e.target.value)
-                }
+                value={line.quantity ?? ''}
+                onChange={(e) => handleQuantityChange(index, e.target.value)}
                 required
               />
               <Button
