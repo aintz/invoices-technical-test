@@ -59,7 +59,22 @@ describe('TableNavigation Component', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()
   })
 
-  test('should handle button clicks', () => {
+  test('should go to the next page when you click Next', () => {
+    const handleNavigationMock = jest.fn()
+    render(
+      <TableNavigation
+        page={2}
+        totalPages={5}
+        handleNavigation={handleNavigationMock}
+      ></TableNavigation>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(handleNavigationMock).toHaveBeenCalledWith('next')
+    expect(handleNavigationMock).toHaveBeenCalledTimes(1)
+  })
+
+  test('should go to the previous page when you click Previous', () => {
     const handleNavigationMock = jest.fn()
     render(
       <TableNavigation
@@ -71,9 +86,6 @@ describe('TableNavigation Component', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
     expect(handleNavigationMock).toHaveBeenCalledWith('previous')
     expect(handleNavigationMock).toHaveBeenCalledTimes(1)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(handleNavigationMock).toHaveBeenCalledWith('next')
-    expect(handleNavigationMock).toHaveBeenCalledTimes(2)
+    //expect(screen.getByText('Page 3 of 5')).toBeInTheDocument()
   })
 })
