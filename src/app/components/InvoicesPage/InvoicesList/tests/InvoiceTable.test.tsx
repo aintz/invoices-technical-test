@@ -146,6 +146,17 @@ describe('InvoiceTable Component', () => {
     expect(screen.getByText('€100.0')).toBeInTheDocument()
   })
 
+  test('should show "No invoices found" when the list is empty', () => {
+    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    expect(screen.getByText('No invoices found')).toBeInTheDocument()
+  })
+
+  test('should render 2 rows (header + empty invoice) when there is 1 invoice', () => {
+    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    const rows = screen.getAllByRole('row')
+    expect(rows).toHaveLength(2)
+  })
+
   describe('when the invoices total or tax are null', () => {
     beforeEach(() => {
       invoices[0].total = null
@@ -163,26 +174,31 @@ describe('InvoiceTable Component', () => {
     })
   })
 
-  test('should show "No invoices found" when the list is empty', () => {
-    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
-    expect(screen.getByText('No invoices found')).toBeInTheDocument()
-  })
-
-  test('should render 2 rows (header + empty invoice) when there is 1 invoice', () => {
-    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
-    const rows = screen.getAllByRole('row')
-    expect(rows).toHaveLength(2)
-  })
-
   describe('Invoice actions', () => {
     describe('finalize invoice', () => {
-      describe('when the invoice is not finalized', () => {})
-      describe('when the invoice is finalized', () => {})
+      describe('when the invoice is not finalized', () => {
+        test('can change to finalized and disables the button')
+      })
+      describe('when the invoice is finalized', () => {
+        test('the delete button should not be shown')
+        test('the finalize button should not be shown')
+        test('the mark as paid button should be shown')
+        test('the finalized button should not be shown')
+      })
     })
-
     describe('mark as paid', () => {
-      describe('when the invoice is not paid', () => {})
-      describe('when the invoice is paid', () => {})
+      test('the invoice can be marked as paid and disables the button')
+    })
+    describe('delete invoice', () => {
+      describe('when the invoice is not finalized', () => {
+        test('the invoice can be deleted')
+      })
+      describe('when the invoice is finalized', () => {
+        test('the delete button should not be shown')
+      })
+    })
+    describe('open invoice details', () => {
+      test('should open the invoice details page')
     })
   })
 })
