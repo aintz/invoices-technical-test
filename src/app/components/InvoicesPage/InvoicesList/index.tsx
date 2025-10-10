@@ -3,6 +3,8 @@ import InvoiceTable from './InvoiceTable'
 import TableNavigation from './TableNavigation'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import useGetInvoices from 'app/api/hooks/useGetInvoices'
+import { useContext } from 'react'
+import { InvoicesContext } from '..'
 
 const InvoicesList = (): React.ReactElement => {
   const navigate = useNavigate()
@@ -12,9 +14,12 @@ const InvoicesList = (): React.ReactElement => {
     ? Number(searchParams.get('page'))
     : 1
 
+  const { filter, sort } = useContext(InvoicesContext)
+
   const { data, isLoading, isError } = useGetInvoices({
     page: pageFromUrl,
-    per_page: 3,
+    per_page: 10,
+    filter: filter.length > 0 ? JSON.stringify(filter) : undefined,
   })
 
   const invoicesList = data?.invoices || []
@@ -45,8 +50,6 @@ const InvoicesList = (): React.ReactElement => {
     },
     [currentPage, totalPages, navigate]
   )
-
-  function createNewInvoice() {}
 
   return (
     <>

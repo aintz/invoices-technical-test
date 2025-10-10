@@ -4,6 +4,8 @@ import CustomerAutocomplete from 'app/components/CustomerAutocomplete'
 import ProductAutocomplete from 'app/components/ProductAutocomplete'
 import { Button } from 'react-bootstrap'
 import InvoiceModal from './InvoiceModal'
+import FilterByCustomer from './FilterByCustomer'
+import FilterByProduct from './FilterByProduct'
 
 export default function InvoicesHeader() {
   const [customer, setCustomer] = useState<Customer | null>(null)
@@ -22,6 +24,9 @@ export default function InvoicesHeader() {
       <div className="mb-5">
         <ProductAutocomplete value={product} onChange={setProduct} />
       </div>
+
+      <FilterByCustomer />
+      <FilterByProduct />
       <Button variant="primary" onClick={handleShow}>
         Create new invoice
       </Button>
