@@ -23,9 +23,9 @@ export default function FilterByCustomer() {
               { field: 'customer_id', operator: 'eq', value: customer.id },
             ]
           } else {
-            const customerFilters = prev.filter((f) => f.field === 'product_id')
+            const othersFilters = prev.filter((f) => f.field === 'product_id')
             return [
-              ...customerFilters,
+              ...othersFilters,
               { field: 'customer_id', operator: 'eq', value: customer.id },
             ]
           }
@@ -37,13 +37,13 @@ export default function FilterByCustomer() {
   }, [customer, setFilter])
   return (
     <>
-      <div className="filter-by-customer">FilterByCustomer</div>
       <AsyncPaginate
-        placeholder="Search a customer"
+        placeholder="Customer"
         additional={defaultAdditional}
         value={customer}
         onChange={setCustomer}
         loadOptions={customerLoadOptions}
+        isClearable
         getOptionLabel={(option) => `${option.first_name} ${option.last_name}`}
         getOptionValue={(option) => option.id.toString()}
       />

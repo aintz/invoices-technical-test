@@ -22,11 +22,9 @@ export default function FilterByProduct() {
           if (!Object.keys(prev).length) {
             return [{ field: 'product_id', operator: 'eq', value: product.id }]
           } else {
-            const customerFilters = prev.filter(
-              (f) => f.field === 'customer_id'
-            )
+            const othersFilters = prev.filter((f) => f.field === 'customer_id')
             return [
-              ...customerFilters,
+              ...othersFilters,
               { field: 'product_id', operator: 'eq', value: product.id },
             ]
           }
@@ -39,14 +37,13 @@ export default function FilterByProduct() {
 
   return (
     <>
-      <div className="filter-by-customer">FilterByProduct</div>
-
       <AsyncPaginate
-        placeholder="Search a product"
+        placeholder="Product"
         additional={defaultAdditional}
         loadOptions={productLoadOptions}
         value={product}
         onChange={setProduct}
+        isClearable
         getOptionLabel={(option) => option.label}
         getOptionValue={(option) => option.id.toString()}
       />
