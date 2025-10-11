@@ -33,10 +33,11 @@ export default function FilterByFinalized() {
 
   function clearFilter(e: React.MouseEvent) {
     e.stopPropagation()
-    setSelected(null)
+    setSelected('Finalized')
     setFilter((prev: any[]) => prev.filter((f) => f.field !== 'finalized'))
   }
 
+  console.log('selected', selected)
   return (
     <Dropdown onSelect={handleSelect}>
       <Dropdown.Toggle
@@ -46,16 +47,11 @@ export default function FilterByFinalized() {
       >
         <span>{selected || 'Finalized'}</span>
 
-        {selected && (
-          <Button
-            variant="link"
-            size="sm"
-            className="p-0 ms-2 text-muted"
-            onClick={clearFilter}
-            title="Clear filter"
-          >
+        {selected !== 'Finalized' && (
+          <span onClick={clearFilter}>
+            {' '}
             <X size={16} />
-          </Button>
+          </span>
         )}
       </Dropdown.Toggle>
 

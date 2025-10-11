@@ -33,7 +33,7 @@ export default function FilterByPaid() {
 
   function clearFilter(e: React.MouseEvent) {
     e.stopPropagation()
-    setSelected(null)
+    setSelected('Paid')
     setFilter((prev: any[]) => prev.filter((f) => f.field !== 'paid'))
   }
 
@@ -46,16 +46,11 @@ export default function FilterByPaid() {
       >
         <span>{selected || 'paid'}</span>
 
-        {selected && (
-          <Button
-            variant="link"
-            size="sm"
-            className="p-0 ms-2 text-muted"
-            onClick={clearFilter}
-            title="Clear filter"
-          >
+        {selected !== 'Paid' && (
+          <span onClick={clearFilter}>
+            {' '}
             <X size={16} />
-          </Button>
+          </span>
         )}
       </Dropdown.Toggle>
 
