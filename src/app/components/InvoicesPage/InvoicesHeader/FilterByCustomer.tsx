@@ -33,13 +33,13 @@ export default function FilterByCustomer() {
   }, [customer, setFilter])
   return (
     <>
-      <div className="filter-by-customer">FilterByCustomer</div>
       <AsyncPaginate
         placeholder="Search a customer"
         additional={defaultAdditional}
         value={customer}
         onChange={setCustomer}
         loadOptions={customerLoadOptions}
+        isClearable
         getOptionLabel={(option) => `${option.first_name} ${option.last_name}`}
         getOptionValue={(option) => option.id.toString()}
       />
