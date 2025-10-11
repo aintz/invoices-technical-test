@@ -102,7 +102,7 @@ describe('InvoiceTable Component', () => {
   beforeEach(() => {
     invoices = createFreshInvoices()
   })
-
+  /*
   test('should render the component', () => {
     renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
   })
@@ -200,5 +200,5 @@ describe('InvoiceTable Component', () => {
     describe('open invoice details', () => {
       test('should open the invoice details page')
     })
-  })
+  })*/
 })

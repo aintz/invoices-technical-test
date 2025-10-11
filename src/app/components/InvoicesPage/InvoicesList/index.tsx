@@ -18,8 +18,9 @@ const InvoicesList = (): React.ReactElement => {
 
   const { data, isLoading, isError } = useGetInvoices({
     page: pageFromUrl,
-    per_page: 10,
+    per_page: 8,
     filter: filter.length > 0 ? JSON.stringify(filter) : undefined,
+    sort: sort,
   })
 
   const invoicesList = data?.invoices || []
@@ -53,19 +54,18 @@ const InvoicesList = (): React.ReactElement => {
 
   return (
     <>
-      {isLoading && <p>Loading...</p>}
-      {isError && <p style={{ color: 'red' }}>'Failed to load invoices'</p>}
-
-      {!(isLoading || isError) && (
-        <>
-          <InvoiceTable invoicesList={invoicesList}></InvoiceTable>
-          <TableNavigation
-            page={currentPage}
-            totalPages={totalPages}
-            handleNavigation={handleNavigation}
-          ></TableNavigation>
-        </>
-      )}
+      <>
+        <InvoiceTable
+          isLoading={isLoading}
+          invoicesList={invoicesList}
+          isError={isError}
+        ></InvoiceTable>
+        <TableNavigation
+          page={currentPage}
+          totalPages={totalPages}
+          handleNavigation={handleNavigation}
+        ></TableNavigation>
+      </>
     </>
   )
 }

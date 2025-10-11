@@ -20,17 +20,21 @@ export default function InvoicesHeader() {
       </div>
       <div className="header-actions">
         <div className="filter-section">
-          <FilterByCustomer />
-          <FilterByProduct />
-          <FilterByFinalized />
-          <FilterByPaid />
+          <div className="filters-inputs">
+            <FilterByCustomer />
+            <FilterByProduct />
+            <FilterByFinalized />
+            <FilterByPaid />
+          </div>
+          <div className="filter-active-bagdes">
+            <span className="badge text-bg-primary">Badges</span>
+          </div>
         </div>
         <Button variant="primary" onClick={handleShow}>
           <PlusLg className="me-2" />
           Create new invoice
         </Button>
       </div>
-      <span className="badge text-bg-primary">Badges</span>
 
       <InvoiceModal show={show} handleClose={handleClose} />
     </>
