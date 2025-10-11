@@ -17,19 +17,17 @@ export default function FilterByProduct() {
   })
   useEffect(() => {
     if (product) {
-      setFilter(
-        (prev: { value: any; filter: (arg0: (f: any) => boolean) => any }) => {
-          if (!Object.keys(prev).length) {
-            return [{ field: 'product_id', operator: 'eq', value: product.id }]
-          } else {
-            const othersFilters = prev.filter((f) => f.field === 'customer_id')
-            return [
-              ...othersFilters,
-              { field: 'product_id', operator: 'eq', value: product.id },
-            ]
-          }
+      setFilter((prev) => {
+        if (!Object.keys(prev).length) {
+          return [{ field: 'product_id', operator: 'eq', value: product.id }]
+        } else {
+          const othersFilters = prev.filter((f) => f.field === 'customer_id')
+          return [
+            ...othersFilters,
+            { field: 'product_id', operator: 'eq', value: product.id },
+          ]
         }
-      )
+      })
     } else {
       setFilter([])
     }

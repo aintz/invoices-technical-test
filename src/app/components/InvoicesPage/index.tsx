@@ -2,15 +2,21 @@ import InvoicesList from './InvoicesList'
 import InvoicesHeader from './InvoicesHeader'
 import { createContext, useState } from 'react'
 
-const InvoicesContext = createContext({
+type InvoicesContextType = {
+  filter: any[]
+  setFilter: React.Dispatch<React.SetStateAction<any[]>>
+  sort: string
+  setSort: React.Dispatch<React.SetStateAction<string>>
+}
+const InvoicesContext = createContext<InvoicesContextType>({
   filter: [],
   sort: '',
-  setFilter: (filter: any) => {},
-  setSort: (sort: string) => {},
+  setFilter: () => {},
+  setSort: () => {},
 })
 
 export default function InvoicesPage() {
-  const [filter, setFilter] = useState([])
+  const [filter, setFilter] = useState<any[]>([])
   const [sort, setSort] = useState('')
 
   return (

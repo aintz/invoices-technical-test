@@ -16,34 +16,30 @@ export default function FilterByCustomer() {
 
   useEffect(() => {
     if (customer) {
-      setFilter(
-        (prev: { value: any; filter: (arg0: (f: any) => boolean) => any }) => {
-          if (!Object.keys(prev).length) {
-            return [
-              { field: 'customer_id', operator: 'eq', value: customer.id },
-            ]
-          } else {
-            const othersFilters = prev.filter((f) => f.field === 'product_id')
-            return [
-              ...othersFilters,
-              { field: 'customer_id', operator: 'eq', value: customer.id },
-            ]
-          }
+      setFilter((prev) => {
+        if (!Object.keys(prev).length) {
+          return [{ field: 'customer_id', operator: 'eq', value: customer.id }]
+        } else {
+          const customerFilters = prev.filter((f) => f.field === 'product_id')
+          return [
+            ...customerFilters,
+            { field: 'customer_id', operator: 'eq', value: customer.id },
+          ]
         }
-      )
+      })
     } else {
       setFilter([])
     }
   }, [customer, setFilter])
   return (
     <>
+      <div className="filter-by-customer">FilterByCustomer</div>
       <AsyncPaginate
-        placeholder="Customer"
+        placeholder="Search a customer"
         additional={defaultAdditional}
         value={customer}
         onChange={setCustomer}
         loadOptions={customerLoadOptions}
-        isClearable
         getOptionLabel={(option) => `${option.first_name} ${option.last_name}`}
         getOptionValue={(option) => option.id.toString()}
       />
