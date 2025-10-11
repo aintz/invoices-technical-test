@@ -1,10 +1,33 @@
-import { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Modal, Button, Form } from 'react-bootstrap'
+import { AsyncPaginate } from 'react-select-async-paginate'
 import useCreateInvoice from 'app/api/hooks/useCreateInvoice'
 import useCustomerAutocomplete from 'app/api/hooks/useCustomerAutocomplete'
-import { AsyncPaginate } from 'react-select-async-paginate'
-import { Customer } from 'types'
 import useProductAutocomplete from 'app/api/hooks/useProductAutocomplete'
+import { Customer } from 'types'
+
+type Product = {
+  id: number
+  label: string
+  vat_rate: string
+  unit: string
+  unit_price: string
+  unit_price_without_tax: string
+  unit_tax: string
+}
+
+type InvoiceLine = {
+  product: Product | null
+  quantity: number | null
+}
+
+type InvoiceForm = {
+  finalized: boolean
+  paid: boolean
+  date: string
+  deadline: string
+  invoice_lines_attributes: InvoiceLine[]
+}
 
 export default function InvoiceModal({
   show,
@@ -14,23 +37,11 @@ export default function InvoiceModal({
   handleClose: () => void
 }) {
   const createInvoice = useCreateInvoice()
+  const [validated, setValidated] = useState(false)
+  const [submitError, setSubmitError] = useState<any | null>(null)
+  const [customer, setCustomer] = useState<Customer | null>(null)
 
-  type InvoiceLine = {
-    product: Product | null
-    quantity: number | null
-  }
-
-  type typeForm = {
-    customer_id: string
-    finalized: boolean
-    paid: boolean
-    date: string
-    deadline: string
-    invoice_lines_attributes: InvoiceLine[]
-  }
-
-  const [form, setForm] = useState<typeForm>({
-    customer_id: '',
+  const [form, setForm] = useState<InvoiceForm>({
     finalized: false,
     paid: false,
     date: '',
@@ -38,12 +49,35 @@ export default function InvoiceModal({
     invoice_lines_attributes: [{ product: null, quantity: null }],
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target
-    setForm((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }))
+  const customerLoadOptions = useCustomerAutocomplete({
+    value: null,
+    onChange: () => {},
+  })
+
+  const productLoadOptions = useProductAutocomplete({
+    value: null,
+    onChange: () => {},
+  })
+
+  const defaultAdditional = { page: 1 }
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value, type } = e.target
+
+    if (type === 'checkbox') {
+      const target = e.target as HTMLInputElement
+      setForm((prev) => ({
+        ...prev,
+        [name]: target.checked,
+      }))
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        [name]: value,
+      }))
+    }
   }
 
   const handleProductChange = (index: number, product: Product | null) => {
@@ -81,7 +115,20 @@ export default function InvoiceModal({
     }))
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    const formElement = event.currentTarget
+
+    if (!formElement.checkValidity() || !customer) {
+      setValidated(true)
+      return
+    }
+
+    setValidated(true)
+    setSubmitError(null)
+
     const payload = {
       invoice: {
         ...form,
@@ -92,63 +139,93 @@ export default function InvoiceModal({
         })),
       },
     }
-    console.log('payload', payload)
+
     try {
       await createInvoice.mutateAsync(payload)
-      handleClose()
+      handleModalClose()
     } catch (err) {
-      console.error('Error creating invoice:', err)
+      setSubmitError(err)
     }
   }
 
-  const customerLoadOptions = useCustomerAutocomplete({
-    value: null,
-    onChange: () => {},
-  })
-
-  const productLoadOptions = useProductAutocomplete({
-    value: null,
-    onChange: () => {},
-  })
-
-  const defaultAdditional = { page: 1 }
-  const [customer, setCustomer] = useState<Customer | null>(null)
-
-  type Product = {
-    id: number
-    label: string
-    vat_rate: string
-    unit: string
-    unit_price: string
-    unit_price_without_tax: string
-    unit_tax: string
+  const resetForm = () => {
+    setForm({
+      finalized: false,
+      paid: false,
+      date: '',
+      deadline: '',
+      invoice_lines_attributes: [{ product: null, quantity: null }],
+    })
+    setCustomer(null)
+    setSubmitError(null)
+    setValidated(false)
   }
 
+  const handleModalClose = () => {
+    resetForm()
+    handleClose()
+  }
+
+  useEffect(() => {
+    if (!show) resetForm()
+  }, [show])
+
   return (
-    <Modal show={show} onHide={handleClose} centered>
+    <Modal show={show} onHide={handleModalClose} centered>
       <Modal.Header closeButton>
         <Modal.Title>Create New Invoice</Modal.Title>
       </Modal.Header>
 
       <Modal.Body>
-        <Form>
+        {submitError && (
+          <div
+            className="alert alert-danger alert-dismissible fade show"
+            role="alert"
+          >
+            {submitError.message || 'Error creating invoice, please try again'}
+            <button
+              type="button"
+              className="btn-close"
+              aria-label="Close"
+              onClick={() => setSubmitError(null)}
+            ></button>
+          </div>
+        )}
+
+        <Form noValidate validated={validated} onSubmit={handleSubmit}>
           <Form.Group className="mb-3">
-            <Form.Label>Customer</Form.Label>
+            <Form.Label>Customer *</Form.Label>
             <AsyncPaginate
               placeholder="Search a customer"
               additional={defaultAdditional}
               value={customer}
-              onChange={setCustomer}
+              onChange={(value) => setCustomer(value)}
               loadOptions={customerLoadOptions}
               getOptionLabel={(option) =>
                 `${option.first_name} ${option.last_name}`
               }
               getOptionValue={(option) => option.id.toString()}
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  borderColor:
+                    validated && !customer ? '#dc3545' : base.borderColor,
+                  '&:hover': {
+                    borderColor:
+                      validated && !customer ? '#dc3545' : base.borderColor,
+                  },
+                }),
+              }}
             />
+            {validated && !customer && (
+              <Form.Text className="text-danger">
+                Please select a customer
+              </Form.Text>
+            )}
           </Form.Group>
 
           <Form.Group className="mb-3">
-            <Form.Label>Date</Form.Label>
+            <Form.Label>Date *</Form.Label>
             <Form.Control
               type="date"
               name="date"
@@ -156,10 +233,13 @@ export default function InvoiceModal({
               onChange={handleChange}
               required
             />
+            <Form.Control.Feedback type="invalid">
+              Please select a date.
+            </Form.Control.Feedback>
           </Form.Group>
 
           <Form.Group className="mb-3">
-            <Form.Label>Deadline</Form.Label>
+            <Form.Label>Deadline *</Form.Label>
             <Form.Control
               type="date"
               name="deadline"
@@ -167,6 +247,9 @@ export default function InvoiceModal({
               onChange={handleChange}
               required
             />
+            <Form.Control.Feedback type="invalid">
+              Please select a deadline.
+            </Form.Control.Feedback>
           </Form.Group>
 
           <Form.Check
@@ -176,9 +259,7 @@ export default function InvoiceModal({
             checked={form.finalized}
             onChange={handleChange}
             className="mb-2"
-            required
           />
-
           <Form.Check
             type="checkbox"
             label="Paid"
@@ -186,16 +267,15 @@ export default function InvoiceModal({
             checked={form.paid}
             onChange={handleChange}
             className="mb-3"
-            required
           />
 
           <hr />
           <h5>Invoice Lines</h5>
 
           {form.invoice_lines_attributes.map((line, index) => (
-            <div key={index} className="d-flex align-items-center gap-2 mb-2">
+            <div key={index} className="d-flex align-items-start gap-2 mb-2">
               <Form.Group className="mb-3 flex-grow-1">
-                <Form.Label>Product</Form.Label>
+                <Form.Label>Product *</Form.Label>
                 <AsyncPaginate
                   placeholder="Search a product"
                   additional={defaultAdditional}
@@ -206,19 +286,48 @@ export default function InvoiceModal({
                   }
                   getOptionLabel={(option) => option.label}
                   getOptionValue={(option) => option.id.toString()}
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      borderColor:
+                        validated && !line.product
+                          ? '#dc3545'
+                          : base.borderColor,
+                      '&:hover': {
+                        borderColor:
+                          validated && !line.product
+                            ? '#dc3545'
+                            : base.borderColor,
+                      },
+                    }),
+                  }}
                 />
+                {validated && !line.product && (
+                  <Form.Text className="text-danger">
+                    Please select a product
+                  </Form.Text>
+                )}
               </Form.Group>
 
-              <Form.Control
-                type="number"
-                placeholder="Quantity"
-                value={line.quantity ?? ''}
-                onChange={(e) => handleQuantityChange(index, e.target.value)}
-                required
-              />
+              <Form.Group className="mb-3" style={{ minWidth: '120px' }}>
+                <Form.Label>Quantity *</Form.Label>
+                <Form.Control
+                  type="number"
+                  placeholder="Quantity"
+                  value={line.quantity ?? ''}
+                  onChange={(e) => handleQuantityChange(index, e.target.value)}
+                  required
+                  min={1}
+                />
+                <Form.Control.Feedback type="invalid">
+                  Please enter a valid quantity.
+                </Form.Control.Feedback>
+              </Form.Group>
+
               <Button
-                variant="outline-danger"
+                variant="outline-danger remove-line-btn"
                 onClick={() => handleRemoveLine(index)}
+                className="remove-line-btn"
               >
                 ×
               </Button>
@@ -232,21 +341,21 @@ export default function InvoiceModal({
           >
             + Add Line
           </Button>
+
+          <div className="d-flex justify-content-end gap-2 mt-4">
+            <Button variant="secondary" onClick={handleModalClose}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={createInvoice.isPending}
+            >
+              {createInvoice.isPending ? 'Saving...' : 'Save Invoice'}
+            </Button>
+          </div>
         </Form>
       </Modal.Body>
-
-      <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose}>
-          Cancel
-        </Button>
-        <Button
-          variant="primary"
-          onClick={handleSubmit}
-          disabled={createInvoice.isPending}
-        >
-          {createInvoice.isPending ? 'Saving...' : 'Save Invoice'}
-        </Button>
-      </Modal.Footer>
     </Modal>
   )
 }
