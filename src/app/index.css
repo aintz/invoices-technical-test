@@ -45,7 +45,7 @@ font-weight: 700;
     margin: 0;
 }
 
-.filter-section{
+.filters-inputs{
     display: flex
 ;
     flex-direction: row;
@@ -60,17 +60,85 @@ font-weight: 700;
 }
 
 .header-actions{
-    display: flex;
+    display: flex
+;
+    margin-top: 2rem;
+    margin-bottom: 3rem;
     flex-direction: row;
     flex-wrap: nowrap;
-       justify-content: space-between;
-
-        margin-top: 2rem;
-    margin-bottom: 4rem;
+    align-content: center;
+    justify-content: space-between;
+    align-items: center;
 
 }
 
 .dropdown-menu.show{
         min-width: -webkit-fill-available;
 
+}
+
+.pagination{
+    display: flex
+;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-content: center;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.button-filter{
+      background: none;
+    border: none;
+    color: #2F3032;
+}
+
+th{
+  text-align: center;
+}
+
+.button-filter:disabled{
+  color: #c9c9c9;
+}
+
+.col-width-1{
+width: 90px;
+}
+
+.col-width-2{
+width: 150px;
+}
+
+.col-width-3{
+width: 250px
+}
+
+.alert-dismissible {
+margin: 0;
+padding: 10px;
+}
+
+.actions-messages{
+      height: 60px;
+
+}
+
+.alert-dismissible .btn-close {
+ 
+    padding: 13px 10px;
+}
+
+.dropdown, .dropdown button{
+      width: 104px;
+
+}
+
+.modal-body .alert-dismissible {
+
+    margin-bottom: 1rem;
+}
+
+.remove-line-btn{
+  margin-top: 31px;
 }
