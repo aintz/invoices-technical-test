@@ -111,9 +111,6 @@ export default function InvoiceModal({
     onChange: () => {},
   })
 
-  const getCustomerLabel = (customer: Customer) => {
-    return `${customer.first_name} ${customer.last_name}`
-  }
   const defaultAdditional = { page: 1 }
   const [customer, setCustomer] = useState<Customer | null>(null)
 
@@ -139,11 +136,14 @@ export default function InvoiceModal({
             <Form.Label>Customer</Form.Label>
             <AsyncPaginate
               placeholder="Search a customer"
-              getOptionLabel={getCustomerLabel}
               additional={defaultAdditional}
               value={customer}
               onChange={setCustomer}
               loadOptions={customerLoadOptions}
+              getOptionLabel={(option) =>
+                `${option.first_name} ${option.last_name}`
+              }
+              getOptionValue={(option) => option.id.toString()}
             />
           </Form.Group>
 
@@ -200,10 +200,12 @@ export default function InvoiceModal({
                   placeholder="Search a product"
                   additional={defaultAdditional}
                   loadOptions={productLoadOptions}
-                  value={line.product as any} // ✅ FIX: per-line product
+                  value={line.product as any}
                   onChange={(product) =>
                     handleProductChange(index, product as Product)
                   }
+                  getOptionLabel={(option) => option.label}
+                  getOptionValue={(option) => option.id.toString()}
                 />
               </Form.Group>
 
