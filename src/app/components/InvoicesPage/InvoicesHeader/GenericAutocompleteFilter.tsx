@@ -1,6 +1,7 @@
 import { useContext, useState, useEffect } from 'react'
 import { InvoicesContext } from '../index'
 import { AsyncPaginate } from 'react-select-async-paginate'
+import { useNavigate } from 'react-router-dom'
 
 interface AutocompleteFilterConfig {
   fieldName: string
@@ -23,6 +24,7 @@ export default function GenericAutocompleteFilter({
   const { setFilter } = useContext(InvoicesContext)
   const [value, setValue] = useState(null)
   const loadOptions = useAutocompleteHook({ value: null, onChange: () => {} })
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (value) {
@@ -38,7 +40,8 @@ export default function GenericAutocompleteFilter({
     } else {
       setFilter((prev) => prev.filter((f) => f.field !== fieldName))
     }
-  }, [value, setFilter, fieldName])
+    navigate('/?page=1')
+  }, [value, setFilter, fieldName, navigate])
 
   return (
     <AsyncPaginate
