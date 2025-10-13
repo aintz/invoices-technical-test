@@ -2,20 +2,17 @@ import { Invoice } from 'types'
 import useUpdateInvoiceStatus from 'app/api/hooks/useUpdateInvoiceStatus'
 import { Button, Offcanvas, Modal, Dropdown } from 'react-bootstrap'
 import useDeleteInvoice from 'app/api/hooks/useDeleteInvoice'
-import { useNavigate } from 'react-router-dom'
 import { useContext, useState, useEffect } from 'react'
 import { InvoicesContext } from '..'
 import {
   ArrowDownUp,
   ArrowDown,
   ArrowUp,
-  ArrowUpRightSquare,
   ChevronDoubleRight,
   Trash,
   ThreeDotsVertical,
   PencilSquare,
   CheckCircle,
-  Pen,
 } from 'react-bootstrap-icons'
 
 type InvoiceTablePros = {
@@ -212,28 +209,26 @@ export default function InvoiceTable({
       }
     )
   }
-
-  const navigate = useNavigate()
+  console.log('sort', sort)
 
   function handleSort(value: string) {
     setSort((prevSortString) => {
-      const sortCriteria = prevSortString.split(',').filter((s) => s)
-      const isAscending = sortCriteria.includes('+' + value)
-      const isDescending = sortCriteria.includes('-' + value)
+      let sortCriteria = prevSortString
+      const isSameValue = sortCriteria.includes(value)
 
-      let newSortCriteria = [...sortCriteria]
+      if (isSameValue) {
+        const isAscending = sortCriteria.includes(`+${value}`)
 
-      if (isAscending) {
-        newSortCriteria = newSortCriteria.map((item) =>
-          item === '+' + value ? '-' + value : item
-        )
-      } else if (isDescending) {
-        newSortCriteria = newSortCriteria.filter((item) => item !== '-' + value)
+        if (isAscending) {
+          sortCriteria = `-${value}`
+        } else {
+          sortCriteria = ''
+        }
       } else {
-        newSortCriteria.push('+' + value)
+        sortCriteria = `+${value}`
       }
 
-      return newSortCriteria.join(',')
+      return sortCriteria
     })
   }
 
