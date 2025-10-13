@@ -358,7 +358,7 @@ export default function InvoiceModal({
                 <Form.Control
                   type="number"
                   placeholder="Quantity"
-                  value={line.quantity ?? ''}
+                  value={line.quantity ?? '1'}
                   onChange={(e) => handleQuantityChange(index, e.target.value)}
                   required
                   min={1}
