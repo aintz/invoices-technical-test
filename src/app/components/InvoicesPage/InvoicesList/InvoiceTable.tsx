@@ -13,7 +13,9 @@ import {
   ChevronDoubleRight,
   Trash,
   ThreeDotsVertical,
+  PencilSquare,
   CheckCircle,
+  Pen,
 } from 'react-bootstrap-icons'
 
 type InvoiceTablePros = {
@@ -358,7 +360,7 @@ export default function InvoiceTable({
                     className="button-filter"
                     onClick={() => handleRowClick(invoice.id)}
                   >
-                    <ThreeDotsVertical />
+                    <PencilSquare />
                   </button>
                 </td>
               </tr>
