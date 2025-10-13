@@ -1,3 +1,5 @@
+import { Button } from 'react-bootstrap'
+import { ArrowRight, ArrowLeft } from 'react-bootstrap-icons'
 export default function TableNavigation({
   page,
   totalPages,
@@ -11,25 +13,27 @@ export default function TableNavigation({
     <nav aria-label="Page navigation buttons">
       <ul className="pagination">
         <li className="page-item">
-          <button
+          <Button
             disabled={page === 1}
             className="page-link"
             onClick={() => handleNavigation('previous')}
           >
+            <ArrowLeft className="me-2" size={20} />
             Previous
-          </button>
+          </Button>
         </li>
         <li>
           Page {page} of {totalPages}
         </li>
         <li className="page-item">
-          <button
+          <Button
             disabled={page === totalPages}
             className="page-link"
             onClick={() => handleNavigation('next')}
           >
             Next
-          </button>
+            <ArrowRight className="ms-2" size={20} />
+          </Button>
         </li>
       </ul>
     </nav>
