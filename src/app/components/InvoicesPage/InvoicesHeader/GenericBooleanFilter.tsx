@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { InvoicesContext } from '../index'
 import { Dropdown } from 'react-bootstrap'
 import { X } from 'react-bootstrap-icons'
+import { useNavigate } from 'react-router-dom'
 
 interface BooleanFilterConfig {
   fieldName: string
@@ -14,9 +15,11 @@ export default function GenericBooleanFilter({
 }: BooleanFilterConfig) {
   const { setFilter } = useContext(InvoicesContext)
   const [selected, setSelected] = useState<string | null>(displayName)
+  const navigate = useNavigate()
 
   function handleSelect(eventKey: string | null) {
     setSelected(eventKey || displayName)
+    navigate('/?page=1')
 
     if (eventKey === 'Yes') {
       setFilter((prev) => {
