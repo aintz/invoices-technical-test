@@ -25,6 +25,7 @@ const InvoicesList = (): React.ReactElement => {
 
   const invoicesList = data?.invoices || []
   const totalPages = data?.pagination?.total_pages || 1
+  const totalEntries = data?.pagination?.total_entries || 'Loading...'
 
   const currentPage = pageFromUrl
 
@@ -55,6 +56,7 @@ const InvoicesList = (): React.ReactElement => {
   return (
     <>
       <>
+        <span>Results: {totalEntries}</span>
         <InvoiceTable
           isLoading={isLoading}
           invoicesList={invoicesList}

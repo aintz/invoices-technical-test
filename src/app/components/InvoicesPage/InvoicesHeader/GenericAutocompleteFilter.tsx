@@ -45,6 +45,7 @@ export default function GenericAutocompleteFilter({
 
   return (
     <AsyncPaginate
+      isMulti={fieldName === 'product_id'}
       placeholder={placeholder}
       additional={{ page: 1 }}
       value={value}
