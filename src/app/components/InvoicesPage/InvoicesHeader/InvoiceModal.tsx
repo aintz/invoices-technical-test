@@ -290,6 +290,7 @@ export default function InvoiceModal({
               type="date"
               name="deadline"
               value={form.deadline}
+              min={form.date}
               onChange={handleChange}
               required
             />
