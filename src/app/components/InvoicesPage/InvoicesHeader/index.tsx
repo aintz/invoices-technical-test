@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Button } from 'react-bootstrap'
 import InvoiceModal from './InvoiceModal'
 import { PlusLg } from 'react-bootstrap-icons'
+// TODO: Remove the generic name, make it more specific
 import GenericAutocompleteFilter from './GenericAutocompleteFilter'
 import GenericBooleanFilter from './GenericBooleanFilter'
+import GenericRadioFilter from './GenericRadioFilter'
 import useCustomerAutocomplete from 'app/api/hooks/useCustomerAutocomplete'
 import useProductAutocomplete from 'app/api/hooks/useProductAutocomplete'
 
@@ -45,7 +47,16 @@ export default function InvoicesHeader() {
               fieldName="finalized"
               displayName="Finalized"
             />
-            <GenericBooleanFilter fieldName="paid" displayName="Paid" />
+
+            <GenericRadioFilter
+              fieldName="paid"
+              displayName="Paid"
+              options={[
+                { label: 'All', value: '' },
+                { label: 'Yes', value: true },
+                { label: 'No', value: false },
+              ]}
+            />
           </div>
         </div>
       </div>
