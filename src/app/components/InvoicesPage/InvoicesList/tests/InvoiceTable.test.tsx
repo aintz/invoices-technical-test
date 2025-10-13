@@ -102,13 +102,24 @@ describe('InvoiceTable Component', () => {
   beforeEach(() => {
     invoices = createFreshInvoices()
   })
-  /*
   test('should render the component', () => {
-    renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+    renderWithProviders(
+      <InvoiceTable
+        invoicesList={invoices}
+        isLoading={false}
+        isError={false}
+      ></InvoiceTable>
+    )
   })
 
   test('should show the table headers', () => {
-    renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+    renderWithProviders(
+      <InvoiceTable
+        invoicesList={invoices}
+        isLoading={false}
+        isError={false}
+      ></InvoiceTable>
+    )
     expect(screen.getByRole('columnheader', { name: 'Id' })).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: 'Customer' })
@@ -140,19 +151,37 @@ describe('InvoiceTable Component', () => {
   })
 
   test('should show the invoice data', () => {
-    renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+    renderWithProviders(
+      <InvoiceTable
+        invoicesList={invoices}
+        isLoading={false}
+        isError={false}
+      ></InvoiceTable>
+    )
     expect(screen.getByText('59355')).toBeInTheDocument()
     expect(screen.getByText('€82,710.0')).toBeInTheDocument()
     expect(screen.getByText('€100.0')).toBeInTheDocument()
   })
 
   test('should show "No invoices found" when the list is empty', () => {
-    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    renderWithProviders(
+      <InvoiceTable
+        invoicesList={[]}
+        isLoading={false}
+        isError={false}
+      ></InvoiceTable>
+    )
     expect(screen.getByText('No invoices found')).toBeInTheDocument()
   })
 
   test('should render 2 rows (header + empty invoice) when there is 1 invoice', () => {
-    renderWithProviders(<InvoiceTable invoicesList={[]}></InvoiceTable>)
+    renderWithProviders(
+      <InvoiceTable
+        invoicesList={[]}
+        isLoading={false}
+        isError={false}
+      ></InvoiceTable>
+    )
     const rows = screen.getAllByRole('row')
     expect(rows).toHaveLength(2)
   })
@@ -164,12 +193,24 @@ describe('InvoiceTable Component', () => {
     })
 
     test('should show the invoice total data from the invoice line', () => {
-      renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+      renderWithProviders(
+        <InvoiceTable
+          invoicesList={invoices}
+          isLoading={false}
+          isError={false}
+        ></InvoiceTable>
+      )
       expect(screen.getByText('€82,710.0')).toBeInTheDocument()
     })
 
     test('should show the invoice tax data from the invoice line', () => {
-      renderWithProviders(<InvoiceTable invoicesList={invoices}></InvoiceTable>)
+      renderWithProviders(
+        <InvoiceTable
+          invoicesList={invoices}
+          isLoading={false}
+          isError={false}
+        ></InvoiceTable>
+      )
       expect(screen.getByText('€100.0')).toBeInTheDocument()
     })
   })
@@ -177,28 +218,28 @@ describe('InvoiceTable Component', () => {
   describe('Invoice actions', () => {
     describe('finalize invoice', () => {
       describe('when the invoice is not finalized', () => {
-        test('can change to finalized and disables the button')
+        test.todo('can change to finalized and disables the button')
       })
       describe('when the invoice is finalized', () => {
-        test('the delete button should not be shown')
-        test('the finalize button should not be shown')
-        test('the mark as paid button should be shown')
-        test('the finalized button should not be shown')
+        test.todo('the delete button should not be shown')
+        test.todo('the finalize button should not be shown')
+        test.todo('the mark as paid button should be shown')
+        test.todo('the finalized button should not be shown')
       })
     })
     describe('mark as paid', () => {
-      test('the invoice can be marked as paid and disables the button')
+      test.todo('the invoice can be marked as paid and disables the button')
     })
     describe('delete invoice', () => {
       describe('when the invoice is not finalized', () => {
-        test('the invoice can be deleted')
+        test.todo('the invoice can be deleted')
       })
       describe('when the invoice is finalized', () => {
-        test('the delete button should not be shown')
+        test.todo('the delete button should not be shown')
       })
     })
     describe('open invoice details', () => {
-      test('should open the invoice details page')
+      test.todo('should open the invoice details page')
     })
-  })*/
+  })
 })
