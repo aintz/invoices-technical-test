@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { Modal, Button, Form } from 'react-bootstrap'
+import { Offcanvas, Button, Form } from 'react-bootstrap'
 import { AsyncPaginate } from 'react-select-async-paginate'
 import useCreateInvoice from 'app/api/hooks/useCreateInvoice'
 import useCustomerAutocomplete from 'app/api/hooks/useCustomerAutocomplete'
 import useProductAutocomplete from 'app/api/hooks/useProductAutocomplete'
+import { ChevronDoubleRight } from 'react-bootstrap-icons'
 import { Customer } from 'types'
 
 type Product = {
@@ -115,11 +116,41 @@ export default function InvoiceModal({
     }))
   }
 
+  const [customDeadlineMessage, setCustomDeadlineMessage] = useState<
+    string | null
+  >(null)
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     event.stopPropagation()
 
     const formElement = event.currentTarget
+    const formData = new FormData(formElement)
+
+    const deadline = formData.get('deadline')
+    const date = formData.get('date')
+
+    //NOTE: Try to improve this validation
+
+    if (date && deadline) {
+      const dateValue = new Date(date as string)
+      const deadlineValue = new Date(deadline as string)
+
+      const deadlineInput = formElement.elements.namedItem(
+        'deadline'
+      ) as HTMLInputElement
+      if (dateValue > deadlineValue) {
+        deadlineInput.setCustomValidity(
+          'Deadline cannot be earlier than invoice date.'
+        )
+        setCustomDeadlineMessage(
+          'Deadline cannot be earlier than invoice date.'
+        )
+      } else {
+        deadlineInput.setCustomValidity('')
+        setCustomDeadlineMessage(null)
+      }
+    }
 
     if (!formElement.checkValidity() || !customer) {
       setValidated(true)
@@ -171,12 +202,29 @@ export default function InvoiceModal({
   }, [show])
 
   return (
-    <Modal show={show} onHide={handleModalClose} centered>
-      <Modal.Header closeButton>
-        <Modal.Title>Create New Invoice</Modal.Title>
-      </Modal.Header>
+    <Offcanvas
+      show={show}
+      onHide={handleModalClose}
+      placement="end"
+      backdrop={true}
+      scroll={true}
+    >
+      <Offcanvas.Header closeButton={false}>
+        <div className="d-flex align-items-center w-100 py-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleModalClose}
+            className="me-3 p-1 border-0"
+            style={{ background: 'transparent' }}
+          >
+            <ChevronDoubleRight size={18} />
+          </Button>
+          <Offcanvas.Title className="mb-0">Create New Invoice</Offcanvas.Title>
+        </div>
+      </Offcanvas.Header>
 
-      <Modal.Body>
+      <Offcanvas.Body>
         {submitError && (
           <div
             className="alert alert-danger alert-dismissible fade show"
@@ -223,7 +271,6 @@ export default function InvoiceModal({
               </Form.Text>
             )}
           </Form.Group>
-
           <Form.Group className="mb-3">
             <Form.Label>Date *</Form.Label>
             <Form.Control
@@ -237,7 +284,6 @@ export default function InvoiceModal({
               Please select a date.
             </Form.Control.Feedback>
           </Form.Group>
-
           <Form.Group className="mb-3">
             <Form.Label>Deadline *</Form.Label>
             <Form.Control
@@ -248,10 +294,9 @@ export default function InvoiceModal({
               required
             />
             <Form.Control.Feedback type="invalid">
-              Please select a deadline.
+              {customDeadlineMessage || 'Please enter an end date.'}
             </Form.Control.Feedback>
           </Form.Group>
-
           <Form.Check
             type="checkbox"
             label="Finalized"
@@ -268,10 +313,8 @@ export default function InvoiceModal({
             onChange={handleChange}
             className="mb-3"
           />
-
           <hr />
           <h5>Invoice Lines</h5>
-
           {form.invoice_lines_attributes.map((line, index) => (
             <div key={index} className="d-flex align-items-start gap-2 mb-2">
               <Form.Group className="mb-3 flex-grow-1">
@@ -333,7 +376,6 @@ export default function InvoiceModal({
               </Button>
             </div>
           ))}
-
           <Button
             variant="outline-primary"
             className="mt-2"
@@ -341,7 +383,7 @@ export default function InvoiceModal({
           >
             + Add Line
           </Button>
-
+          FALTA EL TOTAL
           <div className="d-flex justify-content-end gap-2 mt-4">
             <Button variant="secondary" onClick={handleModalClose}>
               Cancel
@@ -355,7 +397,7 @@ export default function InvoiceModal({
             </Button>
           </div>
         </Form>
-      </Modal.Body>
-    </Modal>
+      </Offcanvas.Body>
+    </Offcanvas>
   )
 }
