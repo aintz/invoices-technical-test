@@ -21,10 +21,9 @@ export default function RadioFilter({
   options,
   defaultValue,
 }: RadioFilterConfig) {
-  const { setFilter } = useContext(InvoicesContext)
+  const { setFilter, resetCounter } = useContext(InvoicesContext)
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-
   const params = new URLSearchParams(searchParams)
 
   const allOption = options.find(
@@ -40,18 +39,12 @@ export default function RadioFilter({
     string | number | boolean | undefined
   >(initialValue)
 
-  useEffect(() => {
-    setSelectedValue(defaultValue !== undefined ? defaultValue : allOptionValue)
-  }, [defaultValue, allOptionValue])
-
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const stringValue = e.currentTarget.value
-
+  const parseValue = (stringValue: string) => {
     const option = options.find((opt) => String(opt.value) === stringValue)
-    const parsedValue = option ? option.value : undefined
-    const parameter = parsedValue !== undefined ? String(parsedValue) : ''
+    return option ? option.value : undefined
+  }
 
-    setSelectedValue(parsedValue)
+  const updateFilter = (parsedValue: string | number | boolean | undefined) => {
     if (
       parsedValue !== undefined &&
       parsedValue !== '' &&
@@ -67,6 +60,37 @@ export default function RadioFilter({
     } else {
       setFilter((prev) => prev.filter((f) => f.field !== fieldName))
     }
+  }
+
+  useEffect(() => {
+    const paramValue = params.get(fieldName)
+
+    if (paramValue !== null) {
+      const parsedValue = parseValue(paramValue)
+      setSelectedValue(parsedValue)
+      updateFilter(parsedValue)
+    } else {
+      setSelectedValue(allOptionValue)
+      setFilter((prev) => prev.filter((f) => f.field !== fieldName))
+    }
+  }, [])
+
+  useEffect(() => {
+    setSelectedValue(defaultValue !== undefined ? defaultValue : allOptionValue)
+  }, [defaultValue, allOptionValue])
+
+  useEffect(() => {
+    setSelectedValue(initialValue)
+  }, [resetCounter])
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const stringValue = e.currentTarget.value
+    const parsedValue = parseValue(stringValue)
+    const parameter = parsedValue !== undefined ? String(parsedValue) : ''
+
+    setSelectedValue(parsedValue)
+    updateFilter(parsedValue)
+
     if (parameter) {
       params.set(fieldName, parameter)
     } else {
