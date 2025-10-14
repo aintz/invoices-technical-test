@@ -26,18 +26,9 @@ export default function AutocompleteFilter({
   const [searchParams] = useSearchParams()
 
   const isResetting = useRef(false)
+  const hasLoadedInitialData = useRef(false)
 
-  const [value, setValue] = useState<any>(() => {
-    const paramValue = searchParams.get(fieldName)
-    if (!paramValue) return null
-
-    const ids = paramValue.split(',')
-    const isMulti = ids.length > 1
-
-    return isMulti
-      ? ids.map((id) => ({ id, label: id }))
-      : { id: ids[0], label: ids[0] }
-  })
+  const [value, setValue] = useState<any>(null)
 
   const loadOptions = useAutocompleteHook({ value, onChange: setValue })
 
@@ -65,9 +56,40 @@ export default function AutocompleteFilter({
   )
 
   useEffect(() => {
-    if (value !== null) {
-      updateFilter(value)
+    if (hasLoadedInitialData.current) return
+
+    const paramValue = searchParams.get(fieldName)
+    if (!paramValue) {
+      hasLoadedInitialData.current = true
+      return
     }
+
+    const loadInitialData = async () => {
+      try {
+        const result = await loadOptions('', [], { page: 1 })
+        const ids = paramValue.split(',')
+
+        const selectedOptions = ids
+          .map((id) =>
+            result.options.find(
+              (opt: any) => String(getOptionValue(opt)) === id
+            )
+          )
+          .filter(Boolean)
+
+        if (selectedOptions.length > 0) {
+          const finalValue =
+            selectedOptions.length === 1 ? selectedOptions[0] : selectedOptions
+          setValue(finalValue)
+          updateFilter(finalValue)
+        }
+      } catch (error) {
+        console.error('Failed to load initial data:', error)
+      }
+      hasLoadedInitialData.current = true
+    }
+
+    loadInitialData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -97,8 +119,7 @@ export default function AutocompleteFilter({
     }
 
     const params = new URLSearchParams(searchParams)
-
-    if (value) {
+    if (value.length > 0) {
       updateFilter(value)
 
       if (Array.isArray(value)) {
