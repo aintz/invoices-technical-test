@@ -4,6 +4,7 @@ import useProductAutocomplete from 'app/api/hooks/useProductAutocomplete'
 import AutocompleteFilter from './AutocompleteFilter'
 import RadioFilter from './RadioFilter'
 import ResetFilters from './ResetFilters'
+import DateFilter from './DateFilter'
 
 export default function Sidebar() {
   return (
@@ -41,9 +42,24 @@ export default function Sidebar() {
             getOptionValue={(option) => option.id.toString()}
           />
         </div>
+
+        <div className="filter-input mb-4">
+          <p>Payment status</p>
+          <RadioFilter
+            defaultValue=""
+            fieldName="paid"
+            displayName="Paid"
+            options={[
+              { label: 'All', value: '' },
+              { label: 'Paid', value: true },
+              { label: 'Unpaid', value: false },
+            ]}
+          />
+        </div>
         <div className="filter-input mb-4">
           <p>Finalized</p>
           <RadioFilter
+            defaultValue=""
             fieldName="finalized"
             displayName="finalized"
             options={[
@@ -54,16 +70,10 @@ export default function Sidebar() {
           />
         </div>
         <div className="filter-input mb-4">
-          <p>Payment status</p>
-          <RadioFilter
-            fieldName="paid"
-            displayName="Paid"
-            options={[
-              { label: 'All', value: '' },
-              { label: 'Paid', value: true },
-              { label: 'Unpaid', value: false },
-            ]}
-          />
+          <DateFilter fieldName="date" displayName="Invoice Date" />
+        </div>
+        <div className="filter-input mb-4">
+          <DateFilter fieldName="deadline" displayName="Deadline" />
         </div>
       </div>
     </Col>

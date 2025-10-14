@@ -119,7 +119,7 @@ export default function AutocompleteFilter({
     }
 
     const params = new URLSearchParams(searchParams)
-    if (value.length > 0) {
+    if (value && (Array.isArray(value) ? value.length > 0 : true)) {
       updateFilter(value)
 
       if (Array.isArray(value)) {
