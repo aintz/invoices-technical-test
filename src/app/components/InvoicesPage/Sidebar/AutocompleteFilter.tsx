@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from 'react'
+import { useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { InvoicesContext } from '../index'
 import { AsyncPaginate } from 'react-select-async-paginate'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -22,48 +22,82 @@ export default function AutocompleteFilter({
   getOptionValue,
 }: AutocompleteFilterConfig) {
   const { setFilter, resetCounter } = useContext(InvoicesContext)
-  const [value, setValue] = useState<any>(null)
-  const loadOptions = useAutocompleteHook({ value, onChange: setValue })
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const params = new URLSearchParams(searchParams)
 
-  const updateFilter = (selected: any) => {
-    if (selected) {
-      setFilter((prev) => {
-        const others = prev.filter((f) => f.field !== fieldName)
+  const isResetting = useRef(false)
 
-        if (Array.isArray(selected)) {
-          const ids = selected.map((item) => item.id)
-          return [...others, { field: fieldName, operator: 'in', value: ids }]
-        }
-
-        return [
-          ...others,
-          { field: fieldName, operator: 'eq', value: selected.id },
-        ]
-      })
-    } else {
-      setFilter((prev) => prev.filter((f) => f.field !== fieldName))
-    }
-  }
-
-  useEffect(() => {
-    const paramValue = params.get(fieldName)
-    if (!paramValue) return
+  const [value, setValue] = useState<any>(() => {
+    const paramValue = searchParams.get(fieldName)
+    if (!paramValue) return null
 
     const ids = paramValue.split(',')
     const isMulti = ids.length > 1
 
-    const preselected = isMulti
+    return isMulti
       ? ids.map((id) => ({ id, label: id }))
       : { id: ids[0], label: ids[0] }
+  })
 
-    setValue(preselected)
-    updateFilter(preselected)
+  const loadOptions = useAutocompleteHook({ value, onChange: setValue })
+
+  const updateFilter = useCallback(
+    (selected: any) => {
+      if (selected) {
+        setFilter((prev) => {
+          const others = prev.filter((f) => f.field !== fieldName)
+
+          if (Array.isArray(selected)) {
+            const ids = selected.map((item) => item.id)
+            return [...others, { field: fieldName, operator: 'in', value: ids }]
+          }
+
+          return [
+            ...others,
+            { field: fieldName, operator: 'eq', value: selected.id },
+          ]
+        })
+      } else {
+        setFilter((prev) => prev.filter((f) => f.field !== fieldName))
+      }
+    },
+    [fieldName, setFilter]
+  )
+
+  useEffect(() => {
+    if (value !== null) {
+      updateFilter(value)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
+    if (isResetting.current) {
+      isResetting.current = false
+      return
+    }
+
+    const currentUrlValue = searchParams.get(fieldName)
+
+    let currentValueStr = ''
+    if (value) {
+      if (Array.isArray(value)) {
+        currentValueStr = value.map((item) => item.id).join(',')
+      } else {
+        currentValueStr = String(value.id)
+      }
+    }
+
+    if (currentUrlValue === currentValueStr) {
+      return
+    }
+
+    if (!currentUrlValue && !currentValueStr) {
+      return
+    }
+
+    const params = new URLSearchParams(searchParams)
+
     if (value) {
       updateFilter(value)
 
@@ -74,17 +108,21 @@ export default function AutocompleteFilter({
         params.set(fieldName, String(value.id))
       }
     } else {
-      setFilter((prev) => prev.filter((f) => f.field !== fieldName))
+      updateFilter(null)
       params.delete(fieldName)
     }
 
     params.set('page', '1')
-    navigate(`/?${params.toString()}`)
-  }, [value, setFilter, fieldName, navigate])
+    navigate(`/?${params.toString()}`, { replace: false })
+  }, [value, fieldName, navigate, searchParams, updateFilter])
 
   useEffect(() => {
-    setValue(null)
-  }, [resetCounter])
+    if (resetCounter > 0) {
+      isResetting.current = true
+      setValue(null)
+      updateFilter(null)
+    }
+  }, [resetCounter, updateFilter])
 
   return (
     <AsyncPaginate

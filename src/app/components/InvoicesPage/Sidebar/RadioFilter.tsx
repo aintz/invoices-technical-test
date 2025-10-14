@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from 'react'
+import { useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { InvoicesContext } from '../index'
 import { ButtonGroup, ToggleButton } from 'react-bootstrap'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -24,82 +24,83 @@ export default function RadioFilter({
   const { setFilter, resetCounter } = useContext(InvoicesContext)
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const params = new URLSearchParams(searchParams)
 
-  const allOption = options.find(
-    (opt) =>
-      opt.label.toLowerCase() === 'all' || opt.label.toLowerCase() === 'any'
+  const isResetting = useRef(false)
+
+  const [selectedValue, setSelectedValue] = useState<string>(() => {
+    const paramValue = searchParams.get(fieldName)
+    return paramValue ? String(paramValue) : ''
+  })
+
+  const updateFilter = useCallback(
+    (value: string) => {
+      if (value !== '') {
+        setFilter((prev) => {
+          const othersFilters = prev.filter(
+            (filter) => filter.field !== fieldName
+          )
+          return [
+            ...othersFilters,
+            { field: fieldName, operator: 'eq', value: value },
+          ]
+        })
+      } else {
+        setFilter((prev) => prev.filter((filter) => filter.field !== fieldName))
+      }
+    },
+    [fieldName, setFilter]
   )
-  const allOptionValue = allOption?.value
-
-  const initialValue =
-    defaultValue !== undefined ? defaultValue : allOptionValue
-
-  const [selectedValue, setSelectedValue] = useState<
-    string | number | boolean | undefined
-  >(initialValue)
-
-  const parseValue = (stringValue: string) => {
-    const option = options.find((opt) => String(opt.value) === stringValue)
-    return option ? option.value : undefined
-  }
-
-  const updateFilter = (parsedValue: string | number | boolean | undefined) => {
-    if (
-      parsedValue !== undefined &&
-      parsedValue !== '' &&
-      parsedValue !== allOptionValue
-    ) {
-      setFilter((prev) => {
-        const othersFilters = prev.filter((f) => f.field !== fieldName)
-        return [
-          ...othersFilters,
-          { field: fieldName, operator: 'eq', value: parsedValue! },
-        ]
-      })
-    } else {
-      setFilter((prev) => prev.filter((f) => f.field !== fieldName))
-    }
-  }
-
-  useEffect(() => {
-    const paramValue = params.get(fieldName)
-
-    if (paramValue !== null) {
-      const parsedValue = parseValue(paramValue)
-      setSelectedValue(parsedValue)
-      updateFilter(parsedValue)
-    } else {
-      setSelectedValue(allOptionValue)
-      setFilter((prev) => prev.filter((f) => f.field !== fieldName))
-    }
-  }, [])
-
-  useEffect(() => {
-    setSelectedValue(defaultValue !== undefined ? defaultValue : allOptionValue)
-  }, [defaultValue, allOptionValue])
-
-  useEffect(() => {
-    setSelectedValue(initialValue)
-  }, [resetCounter])
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const stringValue = e.currentTarget.value
-    const parsedValue = parseValue(stringValue)
-    const parameter = parsedValue !== undefined ? String(parsedValue) : ''
-
+    const parsedValue = String(stringValue)
     setSelectedValue(parsedValue)
-    updateFilter(parsedValue)
+  }
 
-    if (parameter) {
-      params.set(fieldName, parameter)
+  useEffect(() => {
+    if (selectedValue !== '') {
+      updateFilter(selectedValue)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (isResetting.current) {
+      isResetting.current = false
+      return
+    }
+
+    const currentUrlValue = searchParams.get(fieldName)
+
+    if (currentUrlValue === selectedValue) {
+      return
+    }
+
+    if (!currentUrlValue && !selectedValue) {
+      return
+    }
+
+    const params = new URLSearchParams(searchParams)
+
+    updateFilter(selectedValue)
+
+    if (selectedValue !== '') {
+      params.set(fieldName, selectedValue)
     } else {
       params.delete(fieldName)
     }
-    params.set('page', '1')
-    navigate(`/?${params.toString()}`)
-  }
 
+    params.set('page', '1')
+    navigate(`/?${params.toString()}`, { replace: false })
+  }, [selectedValue, fieldName, navigate, searchParams, updateFilter])
+
+  useEffect(() => {
+    if (resetCounter > 0) {
+      isResetting.current = true
+      setSelectedValue('')
+      updateFilter('')
+    }
+  }, [resetCounter, updateFilter])
   return (
     <div>
       <ButtonGroup className="segmented-control-group">
@@ -110,13 +111,9 @@ export default function RadioFilter({
             type="radio"
             name={fieldName}
             value={String(option.value)}
-            checked={selectedValue === option.value}
+            checked={selectedValue === String(option.value)}
             onChange={handleChange}
-            className={
-              option.value === allOptionValue
-                ? 'segmented-control-any'
-                : 'segmented-control-button'
-            }
+            className="segmented-control-button"
           >
             {option.label}
           </ToggleButton>
