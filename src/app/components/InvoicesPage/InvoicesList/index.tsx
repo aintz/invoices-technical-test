@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import useGetInvoices from 'app/api/hooks/useGetInvoices'
 import { useContext } from 'react'
 import { InvoicesContext } from '..'
+import { Col } from 'react-bootstrap'
 
 const InvoicesList = (): React.ReactElement => {
   const navigate = useNavigate()
@@ -58,19 +59,21 @@ const InvoicesList = (): React.ReactElement => {
 
   return (
     <>
-      <>
-        <span>Results: {totalEntries}</span>
-        <InvoiceTable
-          isLoading={isLoading}
-          invoicesList={invoicesList}
-          isError={isError}
-        ></InvoiceTable>
-        <TableNavigation
-          page={currentPage}
-          totalPages={totalPages}
-          handleNavigation={handleNavigation}
-        ></TableNavigation>
-      </>
+      <Col className="pt-4 pb-4 pr-4 pl-0 overflow-auto">
+        <div className="table-container">
+          <span>Results: {totalEntries}</span>
+          <InvoiceTable
+            isLoading={isLoading}
+            invoicesList={invoicesList}
+            isError={isError}
+          ></InvoiceTable>
+          <TableNavigation
+            page={currentPage}
+            totalPages={totalPages}
+            handleNavigation={handleNavigation}
+          ></TableNavigation>
+        </div>
+      </Col>
     </>
   )
 }

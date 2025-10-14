@@ -1,6 +1,7 @@
 import InvoicesList from './InvoicesList'
-import InvoicesHeader from './InvoicesHeader'
 import { createContext, useState } from 'react'
+import Sidebar from './Sidebar'
+import { Container, Row } from 'react-bootstrap'
 
 type InvoicesContextType = {
   filter: any[]
@@ -21,11 +22,13 @@ export default function InvoicesPage() {
 
   return (
     <InvoicesContext.Provider value={{ filter, setFilter, sort, setSort }}>
-      <header>
-        <InvoicesHeader />
-      </header>
       <main>
-        <InvoicesList />
+        <Container fluid className="vh-100">
+          <Row className="h-100 flex-nowrap">
+            <Sidebar />
+            <InvoicesList />
+          </Row>
+        </Container>
       </main>
     </InvoicesContext.Provider>
   )
