@@ -21,31 +21,51 @@ export default function AutocompleteFilter({
   getOptionLabel,
   getOptionValue,
 }: AutocompleteFilterConfig) {
-  const { setFilter } = useContext(InvoicesContext)
+  const { setFilter, resetCounter } = useContext(InvoicesContext)
   const [value, setValue] = useState<any>(null)
   const loadOptions = useAutocompleteHook({ value, onChange: setValue })
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const params = new URLSearchParams(searchParams)
 
-  useEffect(() => {
-    if (value) {
+  const updateFilter = (selected: any) => {
+    if (selected) {
       setFilter((prev) => {
-        const othersFilters = prev.filter((f) => f.field !== fieldName)
+        const others = prev.filter((f) => f.field !== fieldName)
 
-        if (Array.isArray(value)) {
-          const ids = value.map((item) => item.id)
-          return [
-            ...othersFilters,
-            { field: fieldName, operator: 'in', value: ids },
-          ]
+        if (Array.isArray(selected)) {
+          const ids = selected.map((item) => item.id)
+          return [...others, { field: fieldName, operator: 'in', value: ids }]
         }
 
         return [
-          ...othersFilters,
-          { field: fieldName, operator: 'eq', value: value.id },
+          ...others,
+          { field: fieldName, operator: 'eq', value: selected.id },
         ]
       })
+    } else {
+      setFilter((prev) => prev.filter((f) => f.field !== fieldName))
+    }
+  }
+
+  useEffect(() => {
+    const paramValue = params.get(fieldName)
+    if (!paramValue) return
+
+    const ids = paramValue.split(',')
+    const isMulti = ids.length > 1
+
+    const preselected = isMulti
+      ? ids.map((id) => ({ id, label: id }))
+      : { id: ids[0], label: ids[0] }
+
+    setValue(preselected)
+    updateFilter(preselected)
+  }, [])
+
+  useEffect(() => {
+    if (value) {
+      updateFilter(value)
 
       if (Array.isArray(value)) {
         const ids = value.map((item) => item.id).join(',')
@@ -61,6 +81,10 @@ export default function AutocompleteFilter({
     params.set('page', '1')
     navigate(`/?${params.toString()}`)
   }, [value, setFilter, fieldName, navigate])
+
+  useEffect(() => {
+    setValue(null)
+  }, [resetCounter])
 
   return (
     <AsyncPaginate
