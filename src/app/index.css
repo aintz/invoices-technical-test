@@ -350,10 +350,11 @@ padding: 10px;
     margin: 3px;
 }
 
-.btn-check:checked+.btn{
+.btn-check:checked+.btn, .btn-check:checked+.btn:hover{
   background-color: #24282A;
   border-color: #24282A;
   z-index: 0!important;
+  color: #fff;
 }
 
 .segmented-control-any{
@@ -375,6 +376,9 @@ padding: 10px;
   background-color:rgb(222, 226, 230);
 color: #787676;
 }
+
+
+
 
 .filter-column{
    width: 100%;
