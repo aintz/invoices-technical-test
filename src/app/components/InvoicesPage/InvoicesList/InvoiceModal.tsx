@@ -209,8 +209,9 @@ export default function InvoiceModal({
       backdrop={true}
       scroll={true}
     >
-      <Offcanvas.Header closeButton={false}>
-        <div className="d-flex align-items-center w-100 py-2">
+      <Offcanvas.Header className="p-3" closeButton={false}>
+        <div className="d-flex">
+          <Offcanvas.Title className="mb-0">Create New Invoice</Offcanvas.Title>
           <Button
             variant="ghost"
             size="sm"
@@ -220,7 +221,6 @@ export default function InvoiceModal({
           >
             <ChevronDoubleRight size={18} />
           </Button>
-          <Offcanvas.Title className="mb-0">Create New Invoice</Offcanvas.Title>
         </div>
       </Offcanvas.Header>
 
