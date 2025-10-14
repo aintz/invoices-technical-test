@@ -36,12 +36,16 @@ const InvoicesList = (): React.ReactElement => {
   useEffect(() => {
     if (!isLoading && totalPages > 0) {
       if (isNaN(pageFromUrl) || currentPage < 1) {
-        navigate(`/?page=1`, { replace: true })
+        const params = new URLSearchParams(searchParams)
+        params.set('page', '1')
+        navigate(`/?${params.toString()}`, { replace: true })
       } else if (currentPage > totalPages) {
-        navigate(`/?page=${totalPages}`, { replace: true })
+        const params = new URLSearchParams(searchParams)
+        params.set('page', String(totalPages))
+        navigate(`/?${params.toString()}`, { replace: true })
       }
     }
-  }, [currentPage, totalPages, isLoading, navigate])
+  }, [currentPage, totalPages, isLoading, navigate, searchParams, pageFromUrl])
 
   const handleNavigation = useCallback(
     (direction: 'next' | 'previous') => {
@@ -52,16 +56,18 @@ const InvoicesList = (): React.ReactElement => {
         return
       }
       const nextPage = direction === 'next' ? currentPage + 1 : currentPage - 1
-      navigate(`/?page=${nextPage}`)
+      const params = new URLSearchParams(searchParams)
+      params.set('page', String(nextPage))
+      navigate(`/?${params.toString()}`)
     },
-    [currentPage, totalPages, navigate]
+    [currentPage, totalPages, navigate, searchParams]
   )
 
   return (
     <>
       <Col className="pt-4 pb-4 pr-4 pl-0 overflow-auto">
         <div className="table-container">
-          <span>Results: {totalEntries}</span>
+          <h2>{totalEntries} Invoices</h2>
           <InvoiceTable
             isLoading={isLoading}
             invoicesList={invoicesList}

@@ -209,7 +209,6 @@ export default function InvoiceTable({
       }
     )
   }
-  console.log('sort', sort)
 
   function handleSort(value: string) {
     setSort((prevSortString) => {

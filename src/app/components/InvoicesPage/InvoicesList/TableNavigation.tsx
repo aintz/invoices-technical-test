@@ -17,6 +17,7 @@ export default function TableNavigation({
             disabled={page === 1}
             className="page-link"
             onClick={() => handleNavigation('previous')}
+            variant="secondary"
           >
             <ArrowLeft className="me-2" size={20} />
             Previous
@@ -27,6 +28,7 @@ export default function TableNavigation({
         </li>
         <li className="page-item">
           <Button
+            variant="secondary"
             disabled={page === totalPages}
             className="page-link"
             onClick={() => handleNavigation('next')}
