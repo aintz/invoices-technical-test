@@ -1,8 +1,9 @@
-import { Col, Button } from 'react-bootstrap'
+import { Col } from 'react-bootstrap'
 import useCustomerAutocomplete from 'app/api/hooks/useCustomerAutocomplete'
 import useProductAutocomplete from 'app/api/hooks/useProductAutocomplete'
 import AutocompleteFilter from './AutocompleteFilter'
 import RadioFilter from './RadioFilter'
+import ResetFilters from './ResetFilters'
 
 export default function Sidebar() {
   return (
@@ -14,7 +15,7 @@ export default function Sidebar() {
 
       <div className="filters-header">
         <h4 className="">Filter</h4>
-        <Button variant="secondary">Reset filters</Button>
+        <ResetFilters />
       </div>
 
       <div className="filter-container mt-4">
