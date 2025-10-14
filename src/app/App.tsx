@@ -12,7 +12,7 @@ function App() {
    */
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="px-5">
+      <div>
         <Router>
           <Routes>
             <Route path="/" Component={InvoicesPage} />
