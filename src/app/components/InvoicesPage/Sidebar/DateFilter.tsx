@@ -4,7 +4,7 @@ import { ButtonGroup, Form } from 'react-bootstrap'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 interface DateFilterConfig {
-  fieldName: string // Will be "date"
+  fieldName: string
   displayName: string
 }
 
@@ -12,11 +12,10 @@ export default function DateFilter({
   fieldName,
   displayName,
 }: DateFilterConfig) {
-  const { filter, setFilter, resetCounter } = useContext(InvoicesContext)
+  const { setFilter, resetCounter } = useContext(InvoicesContext)
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
-  console.log('filter', filter)
   const isResetting = useRef(false)
   const hasInitialized = useRef(false)
 
@@ -51,8 +50,6 @@ export default function DateFilter({
           value: toDate,
         })
       }
-
-      console.log(`DateFilter (${fieldName}): Setting filters`, newFilters)
       return newFilters
     })
   }, [fieldName, setFilter, fromDate, toDate])
