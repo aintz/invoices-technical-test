@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
 import { LoadOptions } from 'react-select-async-paginate'
-
 import { Product } from 'types'
 import { useApi } from 'api'
 import { GroupBase } from 'react-select'

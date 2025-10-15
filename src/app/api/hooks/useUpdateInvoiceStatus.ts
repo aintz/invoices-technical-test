@@ -6,13 +6,11 @@ type mutationProps = {
   value: boolean
 }
 
-type UpdateInvoiceStatusProps = {
+type Props = {
   field: 'finalized' | 'paid'
 }
 
-export default function useUpdateInvoiceStatus({
-  field,
-}: UpdateInvoiceStatusProps) {
+export default function useUpdateInvoiceStatus({ field }: Props) {
   const api = useApi()
   const queryClient = useQueryClient()
 
@@ -33,8 +31,9 @@ export default function useUpdateInvoiceStatus({
       return res.data
     },
 
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] })
+      queryClient.invalidateQueries({ queryKey: ['invoice', variables.id] })
     },
 
     //on a next iteration add the optimistic/rollback

@@ -20,7 +20,7 @@ export default function useDeleteInvoice() {
     onError: (error) => {
       if (error instanceof Error) {
         console.error('Error deleting invoice:', error.message)
-        alert(`Error deleting invoice: ${error.message}`) // Replace with your notification system
+        alert(`Error deleting invoice: ${error.message}`)
       }
     },
   })

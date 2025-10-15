@@ -3,14 +3,14 @@ import { useApi } from 'api'
 import { queryKeysHelper } from '../queryKeys'
 
 type Props = {
-  id: number
+  id: number | null
 }
 
 export default function useGetInvoiceDetails({ id }: Props) {
   const api = useApi()
 
   const query = useQuery({
-    queryKey: queryKeysHelper.invoice(id),
+    queryKey: queryKeysHelper.invoice(id as number),
     queryFn: async () => {
       const res = await api.getInvoice(id)
       if (res.status < 200 || res.status >= 300) {

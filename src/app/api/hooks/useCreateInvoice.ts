@@ -1,25 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApi } from 'api'
-import { Paths } from 'api/gen/client'
+import { Paths, Components } from 'api/gen/client'
 
-type InvoiceLine = {
-  product_id: number
-  quantity: number
-}
-
-type CreateInvoiceInput = {
-  invoce: {
-    customer_id: number
-    finalized: boolean
-    paid: boolean
-    date: string
-    deadline: string
-    invoice_lines_attributes: InvoiceLine[]
-  }
-}
-
-type CreatedInvoice = any
-
+type CreatedInvoice = Components.Schemas.Invoice
 export default function useCreateInvoice() {
   const api = useApi()
   const queryClient = useQueryClient()
@@ -44,7 +27,7 @@ export default function useCreateInvoice() {
     },
 
     onError: (error) => {
-      console.error('Invoice creation failed:', error.message)
+      //console.error('Invoice creation failed:', error.message)
     },
   })
 }
