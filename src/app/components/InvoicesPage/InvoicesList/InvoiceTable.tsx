@@ -1,19 +1,15 @@
 import { Invoice } from 'types'
-import useUpdateInvoiceStatus from 'app/api/hooks/useUpdateInvoiceStatus'
-import { Button, Offcanvas, Modal, Dropdown } from 'react-bootstrap'
-import useDeleteInvoice from 'app/api/hooks/useDeleteInvoice'
 import { useContext, useState, useEffect } from 'react'
 import { InvoicesContext } from '..'
 import {
   ArrowDownUp,
   ArrowDown,
   ArrowUp,
-  ChevronDoubleRight,
-  Trash,
-  ThreeDotsVertical,
   PencilSquare,
-  CheckCircle,
 } from 'react-bootstrap-icons'
+
+import PreviewInvoice from './PreviewInvoice'
+import { formatCurrency } from 'app/utils/formats'
 
 type InvoiceTablePros = {
   invoicesList: Invoice[]
@@ -29,13 +25,7 @@ const formatInvoiceTotal = (
     (acc, line) => acc + Number(type === 'price' ? line.price : line.tax),
     0
   )
-
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(total)
+  return formatCurrency(total)
 }
 
 export default function InvoiceTable({
@@ -56,23 +46,6 @@ export default function InvoiceTable({
     message: string
   } | null>(null)
 
-  const { mutate: finalizeInvoice } = useUpdateInvoiceStatus({
-    field: 'finalized',
-  })
-
-  const { mutate: markAsPaid } = useUpdateInvoiceStatus({
-    field: 'paid',
-  })
-
-  const deleteInvoice = useDeleteInvoice()
-
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false)
-
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState<number | null>(
-    null
-  )
-
   useEffect(() => {
     if (actionMessage) {
       const timer = setTimeout(() => {
@@ -81,134 +54,6 @@ export default function InvoiceTable({
       return () => clearTimeout(timer)
     }
   }, [actionMessage])
-
-  function handleDelete(id: number) {
-    setShowDeleteConfirm(true)
-    setSelectedInvoiceId(id)
-  }
-
-  function confirmDelete() {
-    setShowDeleteConfirm(false)
-    if (selectedInvoiceId !== null) {
-      deleteInvoice.mutate(selectedInvoiceId, {
-        onSuccess: () => {
-          setActionMessage({
-            type: 'success',
-            message: 'Invoice deleted successfully',
-          })
-          // Close offcanvas since invoice no longer exists
-          setSelectedInvoice(null)
-        },
-        onError: (error) => {
-          setActionMessage({
-            type: 'error',
-            message: 'Failed to delete invoice. Please try again.',
-          })
-        },
-      })
-      setSelectedInvoiceId(null)
-    }
-    setSelectedInvoiceId(null)
-  }
-
-  function cancelDelete() {
-    setShowDeleteConfirm(false)
-    setSelectedInvoiceId(null)
-  }
-
-  function handleFinalize(invoiceId: number) {
-    setShowFinalizeConfirm(true)
-    setSelectedInvoiceId(invoiceId)
-  }
-
-  function confirmFinalize() {
-    setShowFinalizeConfirm(false)
-    if (selectedInvoiceId !== null) {
-      finalizeInvoice(
-        { id: selectedInvoiceId, value: true },
-        {
-          onSuccess: () => {
-            setActionMessage({
-              type: 'success',
-              message: 'Invoice finalized successfully',
-            })
-          },
-          onError: (error) => {
-            setActionMessage({
-              type: 'error',
-              message: 'Failed to finalize invoice. Please try again.',
-            })
-          },
-        }
-      )
-      setSelectedInvoiceId(null)
-    }
-  }
-
-  function cancelFinalize() {
-    setShowFinalizeConfirm(false)
-    setSelectedInvoiceId(null)
-  }
-
-  function handleRevertToDraft(invoiceId: number) {
-    finalizeInvoice(
-      { id: invoiceId, value: false },
-      {
-        onSuccess: () => {
-          setActionMessage({
-            type: 'success',
-            message: 'Invoice reverted to draft successfully',
-          })
-        },
-        onError: (error) => {
-          setActionMessage({
-            type: 'error',
-            message: 'Failed to revert invoice to draft. Please try again.',
-          })
-        },
-      }
-    )
-  }
-
-  function handleMarkAsPaid(invoiceId: number) {
-    markAsPaid(
-      { id: invoiceId, value: true },
-      {
-        onSuccess: () => {
-          setActionMessage({
-            type: 'success',
-            message: 'Invoice marked as paid successfully',
-          })
-        },
-        onError: (error) => {
-          setActionMessage({
-            type: 'error',
-            message: 'Failed to mark invoice as paid. Please try again.',
-          })
-        },
-      }
-    )
-  }
-
-  function handleMarkAsUnpaid(invoiceId: number) {
-    markAsPaid(
-      { id: invoiceId, value: false },
-      {
-        onSuccess: () => {
-          setActionMessage({
-            type: 'success',
-            message: 'Invoice marked as unpaid successfully',
-          })
-        },
-        onError: (error) => {
-          setActionMessage({
-            type: 'error',
-            message: 'Failed to mark invoice as unpaid. Please try again.',
-          })
-        },
-      }
-    )
-  }
 
   function handleSort(value: string) {
     setSort((prevSortString) => {
@@ -231,24 +76,21 @@ export default function InvoiceTable({
     })
   }
 
-  type FormattedInvoice = Invoice & {
-    formattedTotal: string
-    formattedTax: string
-  }
-
-  const [selectedInvoice, setSelectedInvoice] =
-    useState<FormattedInvoice | null>(null)
+  const [selectedInvoice, setSelectedInvoice] = useState<number | null>(null)
 
   function handleRowClick(id: number) {
     const invoice =
       formattedInvoicesList.find((invoice) => invoice.id === id) || null
-    setSelectedInvoice(invoice)
+
+    if (invoice && invoice.id) {
+      setSelectedInvoice(invoice.id)
+    }
   }
 
   return (
     <>
       <div className="actions-messages">
-        {actionMessage && !selectedInvoice && (
+        {actionMessage && (
           <div
             className={`alert ${
               actionMessage.type === 'success'
@@ -319,7 +161,7 @@ export default function InvoiceTable({
             formattedInvoicesList.map((invoice) => (
               <tr
                 className={`row-click ${
-                  selectedInvoice?.id === invoice.id ? 'selected-row' : ''
+                  selectedInvoice === invoice.id ? 'selected-row' : ''
                 }`}
                 key={invoice.id}
                 onClick={() => handleRowClick(invoice.id)}
@@ -368,256 +210,13 @@ export default function InvoiceTable({
           )}
         </tbody>
       </table>
-      <Offcanvas
-        show={!!selectedInvoice}
-        onHide={() => setSelectedInvoice(null)}
-        placement="end"
-        backdrop={true}
-        scroll={true}
-      >
-        <Offcanvas.Header closeButton={false}>
-          <div className="d-flex align-items-center justify-content-between w-100 py-2">
-            <div className="d-flex align-items-center">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedInvoice(null)}
-                className="me-3 p-1 border-0"
-                style={{ background: 'transparent' }}
-              >
-                <ChevronDoubleRight size={18} />
-              </Button>
-              <Offcanvas.Title className="mb-0">
-                Invoice #{selectedInvoice?.id}
-              </Offcanvas.Title>
-            </div>
-            {selectedInvoice && (
-              <Dropdown>
-                <Dropdown.Toggle
-                  variant="ghost"
-                  size="sm"
-                  className="p-1 border-0"
-                  style={{ background: 'transparent' }}
-                >
-                  <ThreeDotsVertical size={16} />
-                </Dropdown.Toggle>
-                <Dropdown.Menu>
-                  <Dropdown.Item
-                    onClick={() => handleDelete(selectedInvoice.id)}
-                    className="text-danger"
-                  >
-                    <Trash size={14} className="me-2" />
-                    Delete Invoice
-                  </Dropdown.Item>
-                </Dropdown.Menu>
-              </Dropdown>
-            )}
-          </div>
-        </Offcanvas.Header>
-        <Offcanvas.Body>
-          {selectedInvoice ? (
-            <div>
-              {/* Action Messages in Offcanvas */}
-              {actionMessage && (
-                <div
-                  className={`alert alert-${
-                    actionMessage.type === 'success' ? 'success' : 'danger'
-                  } alert-dismissible fade show mb-3`}
-                  role="alert"
-                >
-                  {actionMessage.message}
-                  <button
-                    type="button"
-                    className="btn-close"
-                    aria-label="Close"
-                    onClick={() => setActionMessage(null)}
-                  ></button>
-                </div>
-              )}
-
-              {/* Basic Info */}
-              <div className="mb-4">
-                <h6 className="mb-3">Invoice Information</h6>
-                <p>
-                  <strong>Customer:</strong>{' '}
-                  {selectedInvoice.customer?.first_name}{' '}
-                  {selectedInvoice.customer?.last_name}
-                </p>
-                <p>
-                  <strong>Date:</strong> {selectedInvoice.date}
-                </p>
-                <p>
-                  <strong>Deadline:</strong> {selectedInvoice.deadline}
-                </p>
-                <p>
-                  <strong>Total:</strong> {selectedInvoice.formattedTotal}
-                </p>
-                <p>
-                  <strong>Tax:</strong> {selectedInvoice.formattedTax}
-                </p>
-              </div>
-
-              {/* Status & Actions */}
-              <div className="mb-4">
-                <h6 className="mb-3">Status & Actions</h6>
-
-                {/* Payment Status */}
-                <div className="bg-light rounded p-3 mb-3">
-                  <div className="d-flex align-items-center justify-content-between">
-                    <div className="d-flex align-items-center">
-                      <span className="me-2">
-                        <strong>Payment Status:</strong>
-                      </span>
-                      {selectedInvoice.paid ? (
-                        <span className="badge bg-success">Paid</span>
-                      ) : (
-                        <span className="badge bg-warning">Unpaid</span>
-                      )}
-                    </div>
-                    <div>
-                      {selectedInvoice.paid ? (
-                        <Button
-                          size="sm"
-                          variant="outline-warning"
-                          onClick={() => handleMarkAsUnpaid(selectedInvoice.id)}
-                        >
-                          Mark as Unpaid
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline-success"
-                          onClick={() => handleMarkAsPaid(selectedInvoice.id)}
-                        >
-                          <CheckCircle className="me-1" size={14} />
-                          Mark as Paid
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Invoice Status */}
-                <div className="bg-light rounded p-3">
-                  <div className="d-flex align-items-center justify-content-between">
-                    <div className="d-flex align-items-center">
-                      <span className="me-2">
-                        <strong>Invoice Status:</strong>
-                      </span>
-                      {selectedInvoice.finalized ? (
-                        <span className="badge bg-success">Finalized</span>
-                      ) : (
-                        <span className="badge bg-warning">Draft</span>
-                      )}
-                    </div>
-                    <div>
-                      {selectedInvoice.finalized ? (
-                        <Button
-                          size="sm"
-                          variant="outline-warning"
-                          onClick={() =>
-                            handleRevertToDraft(selectedInvoice.id)
-                          }
-                        >
-                          Revert to Draft
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline-success"
-                          onClick={() => handleFinalize(selectedInvoice.id)}
-                        >
-                          <CheckCircle className="me-1" size={14} />
-                          Finalize
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Product Lines */}
-              <div className="mb-4">
-                <h6 className="mb-3">Product Lines</h6>
-                {selectedInvoice.invoice_lines &&
-                selectedInvoice.invoice_lines.length > 0 ? (
-                  <div className="table-responsive">
-                    <table className="table table-sm">
-                      <thead>
-                        <tr>
-                          <th>Product</th>
-                          <th>Quantity</th>
-                          <th>Price</th>
-                          <th>Tax</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {selectedInvoice.invoice_lines.map((line, index) => (
-                          <tr key={index}>
-                            <td>{line.product?.label || 'N/A'}</td>
-                            <td>{line.quantity}</td>
-                            <td>€{Number(line.price).toFixed(2)}</td>
-                            <td>€{Number(line.tax).toFixed(2)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-muted">No product lines available</p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <p>Error loading the invoice details, please try again</p>
-          )}
-        </Offcanvas.Body>
-      </Offcanvas>
-
-      {/* Delete Confirmation Modal */}
-      <Modal show={showDeleteConfirm} onHide={cancelDelete} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Delete Invoice</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>Are you sure you want to delete invoice #{selectedInvoiceId}?</p>
-          <p className="text-danger">
-            <strong>Warning:</strong> This action cannot be undone.
-          </p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={cancelDelete}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={confirmDelete}>
-            <Trash className="me-1" size={14} />
-            Delete
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Finalize Confirmation Modal */}
-      <Modal show={showFinalizeConfirm} onHide={cancelFinalize} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Finalize Invoice</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>Are you sure you want to finalize invoice #{selectedInvoiceId}?</p>
-          <p className="text-warning">
-            <strong>Note:</strong> If you do this you can only update the paid
-            status.
-          </p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={cancelFinalize}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={confirmFinalize}>
-            <CheckCircle className="me-1" size={14} />
-            Finalize
-          </Button>
-        </Modal.Footer>
-      </Modal>
+      {selectedInvoice && (
+        <PreviewInvoice
+          selectedInvoice={selectedInvoice}
+          setSelectedInvoice={setSelectedInvoice}
+          setActionMessage={setActionMessage}
+        />
+      )}
     </>
   )
 }
