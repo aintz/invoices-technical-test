@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
-import InvoiceTable from '../InvoiceTable'
+import InvoiceTable from './InvoiceTable'
 import type { Invoice } from 'types'
 import '@testing-library/jest-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
+import { InvoicesContext } from '..'
 
 const InvoiceTableMock: Invoice[] = [
   {
@@ -63,7 +64,7 @@ jest.mock('openapi-client-axios', () => ({
   })),
 }))
 
-jest.mock('../../../../../api', () => ({
+jest.mock('api', () => ({
   useApi: () => ({
     get: jest.fn(),
     post: jest.fn(),
@@ -84,16 +85,30 @@ const queryClient = new QueryClient({
   },
 })
 
+const mockContextValue = {
+  filter: [],
+  setFilter: jest.fn(),
+  sort: '',
+  setSort: jest.fn(),
+  resetCounter: 0,
+  setResetCounter: jest.fn(),
+}
+
 const renderWithProviders = (ui: React.ReactElement) => {
   return render(
     <MemoryRouter>
-      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <InvoicesContext.Provider value={mockContextValue}>
+          {ui}
+        </InvoicesContext.Provider>
+      </QueryClientProvider>
     </MemoryRouter>
   )
 }
 
 beforeEach(() => {
   queryClient.clear()
+  jest.clearAllMocks()
 })
 
 describe('InvoiceTable Component', () => {
@@ -102,6 +117,7 @@ describe('InvoiceTable Component', () => {
   beforeEach(() => {
     invoices = createFreshInvoices()
   })
+
   test('should render the component', () => {
     renderWithProviders(
       <InvoiceTable
@@ -125,25 +141,19 @@ describe('InvoiceTable Component', () => {
       screen.getByRole('columnheader', { name: 'Customer' })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', { name: 'Address' })
-    ).toBeInTheDocument()
-    expect(
       screen.getByRole('columnheader', { name: 'Total' })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: 'Tax' })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', { name: 'Finalized' })
+      screen.getByRole('columnheader', { name: 'Status' })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', { name: 'Paid' })
+      screen.getByRole('columnheader', { name: /date/i })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', { name: 'Date' })
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('columnheader', { name: 'Deadline' })
+      screen.getByRole('columnheader', { name: /deadline/i })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: 'Actions' })
@@ -159,8 +169,8 @@ describe('InvoiceTable Component', () => {
       ></InvoiceTable>
     )
     expect(screen.getByText('59355')).toBeInTheDocument()
-    expect(screen.getByText('€82,710.0')).toBeInTheDocument()
-    expect(screen.getByText('€100.0')).toBeInTheDocument()
+    expect(screen.getByText('€82,710.00')).toBeInTheDocument()
+    expect(screen.getByText('€100.00')).toBeInTheDocument()
   })
 
   test('should show "No invoices found" when the list is empty', () => {
@@ -200,7 +210,7 @@ describe('InvoiceTable Component', () => {
           isError={false}
         ></InvoiceTable>
       )
-      expect(screen.getByText('€82,710.0')).toBeInTheDocument()
+      expect(screen.getByText('€82,710.00')).toBeInTheDocument()
     })
 
     test('should show the invoice tax data from the invoice line', () => {
@@ -211,7 +221,7 @@ describe('InvoiceTable Component', () => {
           isError={false}
         ></InvoiceTable>
       )
-      expect(screen.getByText('€100.0')).toBeInTheDocument()
+      expect(screen.getByText('€100.00')).toBeInTheDocument()
     })
   })
 
@@ -221,10 +231,9 @@ describe('InvoiceTable Component', () => {
         test.todo('can change to finalized and disables the button')
       })
       describe('when the invoice is finalized', () => {
-        test.todo('the delete button should not be shown')
-        test.todo('the finalize button should not be shown')
-        test.todo('the mark as paid button should be shown')
-        test.todo('the finalized button should not be shown')
+        test.todo('the delete button is disabled')
+        test.todo('the finalize button is disabled')
+        test.todo('the mark as paid button is enabled')
       })
     })
     describe('mark as paid', () => {
@@ -235,11 +244,11 @@ describe('InvoiceTable Component', () => {
         test.todo('the invoice can be deleted')
       })
       describe('when the invoice is finalized', () => {
-        test.todo('the delete button should not be shown')
+        test.todo('the delete button should be disabled')
       })
     })
     describe('open invoice details', () => {
-      test.todo('should open the invoice details page')
+      test.todo('should open the offcanvas invoice details')
     })
   })
 })
