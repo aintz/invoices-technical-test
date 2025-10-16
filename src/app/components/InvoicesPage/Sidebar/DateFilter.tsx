@@ -36,18 +36,26 @@ export default function DateFilter({
       const newFilters = [...otherFilters]
 
       if (fromDate) {
+        const date = new Date(fromDate)
+        date.setDate(date.getDate() - 1)
+        const adjustedFromDate = date.toISOString().split('T')[0]
+
         newFilters.push({
           field: fieldName,
           operator: 'gt',
-          value: fromDate,
+          value: adjustedFromDate,
         })
       }
 
       if (toDate) {
+        const date = new Date(toDate)
+        date.setDate(date.getDate() + 1)
+        const adjustedToDate = date.toISOString().split('T')[0]
+
         newFilters.push({
           field: fieldName,
           operator: 'lt',
-          value: toDate,
+          value: adjustedToDate,
         })
       }
       return newFilters
